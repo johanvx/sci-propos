@@ -7,28 +7,25 @@
 #let _before(a, b) = a.page() < b.page() or (a.page() == b.page() and a.position().y <= b.position().y)
 
 /// Every section of the deck, in order:
-/// `(body, number, description, image, loc, page, slide, subs: ((body, number, loc, page, slide), ...))`.
+/// `(body, number, image, loc, page, slide, subs: ((body, number, loc, page, slide), ...))`.
 /// Sections are level-1 headings; subsections are level-2 headings when the
-/// deck uses `slide-level: 3`. The description is the text written right
-/// after `= Section`; the image comes from `#section-image(..)` there.
+/// deck uses `slide-level: 3`. The image comes from `#section-image(..)`
+/// immediately after the section heading.
 #let sections() = {
   let c = cfg()
   let h1 = query(heading.where(level: 1)).filter(h => h.outlined)
   let h2 = if c.slide-level >= 3 { query(heading.where(level: 2)).filter(h => h.outlined) } else { () }
-  let notes = query(<sp-section-description>)
   let images = query(<sp-section-image>)
   let slide-no(loc) = utils.slide-counter.at(loc).first()
   h1.enumerate().map(((i, h)) => {
     let loc = h.location()
     let next = h1.at(i + 1, default: none)
     let inside(l) = _before(loc, l) and (next == none or not _before(next.location(), l))
-    let note = notes.filter(n => n.location().page() == loc.page())
     let img = images.filter(n => n.location().page() == loc.page())
     let subs = h2.filter(s => inside(s.location()))
     (
       body: h.body,
       number: i + 1,
-      description: if note.len() > 0 { note.first().value } else { none },
       image: if img.len() > 0 { img.first().value } else { none },
       loc: loc,
       page: loc.page(),

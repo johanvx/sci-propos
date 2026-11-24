@@ -17,7 +17,6 @@
 #show: presentation-theme.with(
   config-info(
     title: [sci-propos-presentation],
-    subtitle: [A complete tour of the theme],
     author: [#ph[Presenter name]],
     institution: [#ph[Department] · #ph[University]],
     date: datetime(year: 2026, month: 10, day: 30),
@@ -34,9 +33,7 @@
 #outline-slide()
 
 // [theme]  A section page appears at every `= Section`, the first included.
-// The line under the heading is the section's description in the outline.
 = Slide types
-the building blocks of a deck
 
 // [theme]  `== Title` makes a content slide: section label, title, rule.
 == Text formatting
@@ -45,9 +42,7 @@ the building blocks of a deck
 - *Bold* and _emphasis_ use the primary color
 - #link("https://typst.app")[Links] too; `inline code` matches the text
 - Package names stand out: #pkg("touying"), #pkg("fletcher")
-- Footnotes work as usual#footnote[Like this one.]
-
-#credit[Credit line: sources, versions, "illustrative data".]
+- References use numbered footnotes#footnote[M. Alley. *The Craft of Scientific Presentations*. 2nd ed. Springer, 2013.]
 
 == Lists
 #lead[Bullets, numbers and terms share one rhythm.]
@@ -66,15 +61,12 @@ the building blocks of a deck
 ]
 
 == Content stays balanced
-#lead[`#lead` goes to the top, `#credit` to the bottom, content in between.]
+#lead[`#lead` goes to the top and the evidence fills the remaining space.]
 
-Whatever the order in the source, the content block is centered in the
-space between the lead line and the credit line.
-
-#credit[Use `#slide(align: top)[...]` to pin content to the top instead.]
+Whatever the order in the source, the content block is centered below the
+lead line. Use `#slide(align: top)[...]` to pin it to the top instead.
 
 = Layout
-two columns, side cards, tables, figures
 
 == Two columns
 #lead[At most two columns; both start at the same top.]
@@ -140,7 +132,8 @@ two columns, side cards, tables, figures
   $ N(t) = N_0 dot 2^(-t \/ T_(1\/2)) $
   with half-life $T_(1\/2)$.
 ]
-#credit[Illustrative values.]
+#align(center, text(size: 0.65em, fill: luma(80))[Illustrative data])
+#speaker-note[The values are illustrative.]
 
 == Figures and quotes
 #two-columns[
@@ -160,7 +153,6 @@ two columns, side cards, tables, figures
 #pipeline(([Write], [.typ source]), ([Export], [PDF · SVG · PNG]), ([Place], [LaTeX, Word, PowerPoint]))
 
 = Code
-code beside its output
 
 == Code beside its output
 #lead[#pkg("demo") evaluates the very string it displays.]
@@ -170,7 +162,6 @@ code beside its output
 $ N(t) = N_0 dot 2^(-t \/ #half) $
 ```.text
 #demo(src)
-#credit[The output on the right is produced from the code on the left.]
 
 == Labelled panels
 #lead[Labels sit 6 pt above their panel.]
@@ -181,7 +172,6 @@ $ N(t) = N_0 dot 2^(-t \/ #half) $
 )
 
 = Procedures
-one step per slide, full-window screenshots
 
 == Windows · 1/2 · Open the settings
 #step("win-1")[Open *File › Options*, then click *Trust Center*.]
@@ -190,7 +180,6 @@ one step per slide, full-window screenshots
 #step("win-2")[Paste the share path into *Catalog Url* and click *Add catalog*.]
 
 = Animations
-Touying's reveals work unchanged
 
 == Incremental reveals
 #lead[`#pause` shows one point per click.]
@@ -201,10 +190,7 @@ Touying's reveals work unchanged
 #pause
 - Appears on the third click
 
-#credit[The slide number stays the same across clicks.]
-
 = Options
-switches of the theme and of single slides
 
 == Theme options
 #code-panel(```typst

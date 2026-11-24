@@ -1,7 +1,6 @@
 // The outline styles, used by the outline slide and by section pages.
 //
-//   "parts"  — numbered sections, each with its optional description
-//              underneath, aligned with the section name (not the number).
+//   "parts"  — numbered section names without explanations.
 //   "thesis" — sections and subsections with dotted leaders and slide numbers.
 //   "map"    — one picture per section (from `#section-image`), side by side:
 //              the mapping slide of the assertion-evidence approach.
@@ -21,24 +20,17 @@
   }
 })
 
-#let _parts(secs, current, c, name-size, desc-size, gap) = {
+#let _parts(secs, current, c, name-size, gap) = {
   let numbered = c.numbering.section
   let cells = ()
   for s in secs {
     let active = current == none or current == s.number
     let accent = if active { c.primary } else { c.muted }
-    let desc-color = if current == none { c.muted } else if active { c.text-color } else { c.muted }
     let name = text(size: name-size, weight: "bold", fill: accent, s.body)
     if numbered {
       cells.push(text(size: name-size, weight: "bold", fill: accent, section-number(s.number)))
     }
-    cells.push(block(above: 0pt, below: 0pt, {
-      name
-      if s.description != none and c.descriptions {
-        block(above: 0.4em, below: 0pt,
-          text(size: desc-size, fill: desc-color, s.description))
-      }
-    }))
+    cells.push(block(above: 0pt, below: 0pt, name))
   }
   grid(
     columns: if numbered { (auto, 1fr) } else { (1fr,) },
@@ -73,7 +65,7 @@
 }
 
 
-#let _map(secs, current, c, name-size, desc-size) = layout(size => {
+#let _map(secs, current, c, name-size) = layout(size => {
   let n = secs.len()
   let gap = 24pt
   let w = (size.width - (n - 1) * gap) / n
@@ -90,9 +82,6 @@
       pic,
       text(size: name-size, weight: "bold", fill: if active { c.primary } else { c.muted },
         [#if c.numbering.section [#s.number. ]#s.body]),
-      if s.description != none and c.descriptions {
-        text(size: desc-size, fill: if current != none and active { c.text-color } else { c.muted }, s.description)
-      },
     )
     if active { tile-body } else {
       // Inactive parts fade behind a translucent white veil.
@@ -109,11 +98,11 @@
   let secs = sections()
   if secs.len() == 0 { return none }
   if st == "parts" {
-    _parts(secs, current, c, 1.3em, 0.9em, 0.9em)
+    _parts(secs, current, c, 1.3em, 0.9em)
   } else if st == "thesis" {
     _thesis(secs, current, c, 1.1em, 0.9em, 0.55em)
   } else if st == "map" {
-    _map(secs, current, c, 1.05em, 0.8em)
+    _map(secs, current, c, 1.05em)
   } else {
     panic("sci-propos: outline-style must be \"parts\", \"thesis\" or \"map\", got " + repr(st))
   }

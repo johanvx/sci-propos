@@ -14,6 +14,7 @@
 )
 #import "outline.typ": propos-outline, shrink-to-fit
 #import "lead.typ": lead as lead-line
+#import "logos.typ": title-logo-group, title-logos-present
 
 // ------------------------------------------------------------------ chrome
 
@@ -50,6 +51,11 @@
   if value == true { "top" } else if value == false or value == none { none } else { value }
 }
 
+// Corner-logo visibility by slide role. Title-page logos have separate options.
+#let _logo-enabled(mode, role) = {
+  mode == "all" or (mode == "content" and role == "content") or (mode == "title-closing" and role == "closing")
+}
+
 /// Shrink a one-line title until it fits (down to 72 %), then let it wrap.
 #let _fit-title(body, size, width) = {
   let natural = measure(text(size: size, body)).width
@@ -76,8 +82,8 @@
   })
 }
 
-// The footer: the locator "2 Results · 5 / 7" at the bottom right. After the
-// total stops growing (appendix), slides show their number alone.
+// The footer: "2 Results   5 / 7" at the bottom right. A fixed gap replaces
+// the dot separator. After the total stops growing, slides show their number alone.
 #let _footer(show-number, mode) = context {
   let c = cfg()
   set text(size: c.footer-size, fill: c.footer-color)
@@ -90,8 +96,17 @@
     let total = utils.last-slide-counter.final().first()
     if n <= total [#n / #total] else [#n]
   }
-  if number != none { parts.push(number) }
-  if parts.len() > 0 { align(right, parts.join(tr("sep"))) }
+  if parts.len() > 0 or number != none {
+    align(right, {
+      // Section and subsection names keep their usual separator. Only the
+      // page counter receives the wider fixed gap requested for the footer.
+      parts.join(tr("sep"))
+      if number != none {
+        if parts.len() > 0 { h(2em) }
+        number
+      }
+    })
+  }
 }
 
 #let _background(show-logo) = context {
@@ -101,15 +116,14 @@
   }
 }
 
-/// Lay out a slide body: lead lines on top, content aligned (`horizon`
-/// centers it between the lead and the credit), credit lines at the bottom.
-/// Only top-level `#lead` / `#credit` are moved; nested ones stay in place.
+/// Lay out a slide body: the lead line stays on top and the evidence uses
+/// the remaining space. References use Typst footnotes at the cited content.
+/// There is no detached bottom-left explanation or credit line.
 #let compose(body, align: horizon) = {
   let kids = if body == none { () } else if body.func() == [].func() { body.children } else { (body,) }
   let has-label(k, l) = k.has("label") and k.label == l
   let leads = kids.filter(k => has-label(k, <sp-lead>))
-  let credits = kids.filter(k => has-label(k, <sp-credit>))
-  let rest = kids.filter(k => not has-label(k, <sp-lead>) and not has-label(k, <sp-credit>))
+  let rest = kids.filter(k => not has-label(k, <sp-lead>))
   let v-align = if align == none { top } else if align.y == none { top } else { align.y }
   let h-align = if align == none or align.x == none { left } else { align.x }
   // The spacers are tiny fractions: alone they still share the free space
@@ -119,7 +133,6 @@
   if v-align in (horizon, bottom) { v(0.001fr) }
   if h-align == left { rest.join() } else { std.align(h-align, rest.join()) }
   if v-align in (horizon, top) { v(0.001fr) }
-  if credits.len() > 0 { v(10pt, weak: true); credits.join() }
 }
 
 // ------------------------------------------------------------------ slides
@@ -133,12 +146,13 @@
 ///
 /// - title (content, auto, none): `auto` uses the slide's heading.
 /// - align (alignment, auto): content alignment; `auto` uses the theme's
-///   `content-align` (default `horizon`: centered between lead and credit).
+///   `content-align` (default `horizon`: centered below the lead).
 /// - section-label (str, none, auto): "footer", "top" or none; `auto` uses the theme's.
 /// - text-size (length, auto): body text size for this slide only. (A
 ///   top-level `#set text(..)` in a slide body would apply to every later
 ///   slide too: see the README, "Settings for one slide".)
 /// - show-logo (bool, auto): `auto` follows the theme's `logo-on`.
+/// - logo-role (str): "content", "navigation" or "closing"; used by `logo-on`.
 /// - page-number (bool): show the number in the footer.
 /// - count (bool): `false` keeps this slide out of the numbering.
 /// - config, repeat, setting, composer: passed to Touying.
@@ -148,6 +162,7 @@
   section-label: auto,
   text-size: auto,
   show-logo: auto,
+  logo-role: "content",
   page-number: true,
   count: true,
   config: (:),
@@ -157,6 +172,8 @@
   ..bodies,
 ) = touying-slide-wrapper(self => {
   reject-unknown(bodies, (), "slide")
+  assert(logo-role in ("content", "navigation", "closing"),
+    message: "slide: logo-role must be \"content\", \"navigation\" or \"closing\"")
   let title = if title == auto {
     let hs = self.at("headings", default: ()).filter(h => h.depth == self.slide-level)
     if hs.len() > 0 {
@@ -171,7 +188,7 @@
   let store = self.store
   let mode = _label-mode(if section-label == auto { store.section-label } else { section-label })
   let content-align = if align == auto { store.content-align } else { align }
-  let logo = if show-logo == auto { store.logo-on == "all" } else { show-logo }
+  let logo = if show-logo == auto { _logo-enabled(store.logo-on, logo-role) } else { show-logo }
   touying-slide(
     self: self,
     config: utils.merge-dicts(
@@ -196,16 +213,20 @@
   )
 })
 
-/// The title page. Values default to `config-info(...)` given to the theme.
+/// The centered title page. Other values default to `config-info(...)`.
+/// Subtitles are hidden by default: pass `subtitle: auto` to use the one in
+/// `config-info`, or give content for a specific subtitle.
 ///
 /// - authors (array): several authors, e.g. `([A#inst(1)], [B#inst(2)])`.
 /// - institutions (array): numbered affiliations matching `inst(...)`.
 /// - extra (content): one more line, e.g. the course or the occasion.
-/// - image (content, none): an orienting picture (scope, setting or why it
-///   matters), shown on the right; the text block then sits on the left.
+/// - logos (content, array, dictionary, auto, none): overrides `title-logos`.
+/// - show-logo (bool): show or hide the title-page logo group.
+/// - image (content, none): an optional orienting picture on the right. This
+///   variant uses a left-aligned text block; the default remains centered.
 #let title-slide(
   title: auto,
-  subtitle: auto,
+  subtitle: none,
   author: auto,
   authors: none,
   institution: auto,
@@ -213,7 +234,8 @@
   date: auto,
   extra: auto,
   image: none,
-  logo: true,
+  logos: auto,
+  show-logo: true,
   config: (:),
 ) = touying-slide-wrapper(self => {
   let info = self.info
@@ -225,38 +247,40 @@
   let date = pick(date, "date")
   let extra = pick(extra, "extra")
   if type(extra) not in (content, str) { extra = none }
-  let text-block(c, key, width) = {
+  let text-block(c, key, width, alignment) = block(width: width, {
+    set std.align(alignment)
+    set text(fill: c.text-color)
     if title != none {
-      block(width: width, text(size: 1.7em, weight: "bold",
+      block(width: 100%, text(size: 1.7em, weight: "bold",
         fill: if c.title-color == auto { c.primary } else { c.title-color }, title))
     }
-    if subtitle != none { v(0.7em); block(width: width, text(size: 1.1em, subtitle)) }
-    v(1fr)
+    if subtitle != none { v(0.7em); block(width: 100%, text(size: 1.1em, subtitle)) }
+    v(1.8em)
     if authors != none { authors.join(h(1.2em)) } else if author != none { author }
     if institutions != none {
-      v(0.5em)
-      text(size: 0.85em, fill: c.muted.darken(30%),
-        institutions.enumerate().map(((i, x)) => [#super[#(i + 1)]#x]).join(linebreak()))
-    } else if institution != none { v(0.5em); text(size: 0.9em, institution) }
-    if extra != none { v(0.5em); text(size: 0.9em, extra) }
-    if date != none { v(0.5em); text(size: 0.85em, fill: c.muted.darken(30%), format-date(key, date)) }
-  }
+      v(0.45em)
+      institutions.enumerate().map(((i, x)) => [#super[#(i + 1)]#x]).join(linebreak())
+    } else if institution != none { v(0.45em); institution }
+    if extra != none { v(0.45em); extra }
+    if date != none { v(0.45em); format-date(key, date) }
+  })
   let body = context {
     let c = cfg()
     let key = lang-key(c.lang)
+    let selected-logos = if logos == auto { c.title-logos } else { logos }
+    let show-title-logos = show-logo and title-logos-present(selected-logos, c.logo)
     if image == none {
-      set std.align(center)
-      if logo { logo-slot(height: 1.3 * c.logo-height) }
-      v(1fr)
-      text-block(c, key, 88%)
+      std.align(center + horizon, {
+        if show-title-logos { title-logo-group(selected-logos); v(1.4em) }
+        text-block(c, key, 88%, center)
+      })
     } else {
-      // Text on the left (logo above it), orienting picture on the right.
+      // The orienting-image variant is an explicit exception to the centered default.
       grid(columns: (1fr, 1.1fr), column-gutter: 32pt, align: (left + horizon, center + horizon),
-        block(height: 100%, {
-          if logo { logo-slot(height: 1.3 * c.logo-height) }
-          v(1fr)
-          text-block(c, key, 100%)
-        }),
+        {
+          if show-title-logos { title-logo-group(selected-logos); v(1.4em) }
+          text-block(c, key, 100%, left)
+        },
         block(height: 100%, width: 100%, std.align(center + horizon, image)),
       )
     }
@@ -280,6 +304,7 @@
   title: if title == auto { context tr("contents") } else { title },
   section-label: none,
   align: horizon,
+  logo-role: "navigation",
   config: config,
   propos-outline(style: style),
 )
@@ -290,18 +315,17 @@
 ///
 /// ```
 /// = Results
-/// what the tests showed        // the section's description
 /// #section-image(image("results.png"))
+/// #speaker-note[Explain what the tests showed.]
 /// ```
 #let section-image(body) = [#metadata(body)<sp-section-image>]
 
 /// The section page, shown at every `= Section` (the first one included):
 /// the outline with this section highlighted, and the section's picture on
-/// the right when it has one. Text written right after the `= Section`
-/// heading becomes the section's description in the outline.
+/// the right when it has one. Section explanations belong in speaker notes.
 #let section-slide(config: (:), body) = touying-slide-wrapper(self => {
-  // Split the text under `= Section` into the description (shown in the
-  // outline), the picture, and Touying marks such as `#speaker-note[...]`.
+  // Keep the section picture and Touying marks such as `#speaker-note[...]`.
+  // Descriptive paragraphs are intentionally not rendered on the section page.
   let kids = if body == none { () } else if body.func() == [].func() { body.children } else { (body,) }
   let is-mark(k) = k.func() == metadata and type(k.value) == dictionary and "kind" in k.value
   let is-image(k) = k.has("label") and k.label == <sp-section-image>
@@ -309,17 +333,18 @@
   let images = kids.filter(is-image)
   let text-kids = kids.filter(k => not is-mark(k) and not is-image(k))
   let blank(k) = k == [ ] or k == parbreak() or k == linebreak()
-  let desc = if text-kids.all(blank) { none } else { text-kids.join() }
+  if not text-kids.all(blank) {
+    warning("section body text is not rendered; move the explanation to #speaker-note[...]")
+  }
   let pic = if images.len() > 0 { images.first().value } else { none }
   touying-slide(
     self: self,
     config: utils.merge-dicts(
       config-page(header: none, footer: _footer(true, none), background: _background(self.store.logo-on == "all"),
-        margin: (x: self.store.margin-x, top: 48pt, bottom: 48pt)),
+        margin: (x: self.store.margin-x, top: 48pt, bottom: self.store.margin-bottom)),
       config,
     ),
     {
-      if desc != none [#metadata(desc)<sp-section-description>]
       images.join()
       marks.join()
       v(1fr)
@@ -337,8 +362,8 @@
 })
 
 /// A slide with no title band. `count: false` keeps it out of the numbering.
-#let empty-slide(count: true, show-logo: false, page-number: false, align: horizon + center, config: (:), ..bodies) = slide(
-  title: none, section-label: none, show-logo: show-logo, page-number: page-number,
+#let empty-slide(count: true, show-logo: false, logo-role: "content", page-number: false, align: horizon + center, config: (:), ..bodies) = slide(
+  title: none, section-label: none, show-logo: show-logo, logo-role: logo-role, page-number: page-number,
   count: count, align: align, config: config, ..bodies,
 )
 
@@ -430,7 +455,7 @@
   image: none,
   contact: auto,
   questions: auto,
-  show-logo: true,
+  show-logo: auto,
   config: (:),
 ) = {
   assert(points.len() <= 3, message: "conclusion-slide: at most three points (MIT CommKit; Alley)")
@@ -441,6 +466,7 @@
     align: top,
     section-label: none,
     show-logo: show-logo,
+    logo-role: "closing",
     config: config,
     {
       if lead != none { lead-line(lead) }
@@ -480,10 +506,11 @@
 /// - lines (content): name of the group, address, email, website.
 /// - qr (str, content, none): a link to the website, drawn as a QR code.
 #let contact-slide(title: auto, lead: none, photo: none, lines: none, qr: none,
-    qr-size: auto, show-logo: true, config: (:)) = slide(
+    qr-size: auto, show-logo: auto, config: (:)) = slide(
   title: if title == auto { context tr("contact") } else { title },
   section-label: none,
   show-logo: show-logo,
+  logo-role: "closing",
   config: config,
   {
     if lead != none { lead-line(lead) }
@@ -537,7 +564,7 @@
   }
   let code = _qr(qr, qr-size, qr-caption)
   if title == none {
-    empty-slide(show-logo: true, page-number: true, config: config, {
+    empty-slide(show-logo: auto, logo-role: "closing", page-number: true, config: config, {
       line
       if code != none {
         if line != none { v(1.4em) }
@@ -546,7 +573,7 @@
       body.pos().join()
     })
   } else {
-    slide(title: title, config: config, align: horizon, section-label: section-label, show-logo: true, {
+    slide(title: title, config: config, align: horizon, section-label: section-label, show-logo: auto, logo-role: "closing", {
       v(1fr)
       if code == none { body.pos().join() } else {
         grid(columns: (1fr, auto), column-gutter: 32pt, align: (left + horizon, center + horizon),

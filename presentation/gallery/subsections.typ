@@ -9,7 +9,6 @@
 #show: presentation-theme.with(
   config-info(
     title: [Monte Carlo neutron transport],
-    subtitle: [A three-level deck: sections, subsections, slides],
     author: [#ph[Presenter name]],
     institution: [#ph[Department] · #ph[University]],
     date: datetime(year: 2026, month: 10, day: 30),
@@ -27,7 +26,6 @@
 #outline-slide()
 
 = Physics
-cross sections and the transport equation
 
 == Interactions
 === Cross sections
@@ -42,7 +40,6 @@ cross sections and the transport equation
 
 === Mean free path
 $ lambda = 1 / Sigma_t $
-#credit[Illustrative.]
 
 == Transport
 === The transport equation
@@ -51,7 +48,6 @@ $ lambda = 1 / Sigma_t $
 - Sources: fission, external
 
 = Method
-sampling histories
 
 == Sampling
 === Free flight
@@ -67,7 +63,6 @@ $ s = -ln(xi) / Sigma_t $
 - Track-length estimator
 
 = Results
-what the code gives
 
 == Verification
 === Against benchmarks
@@ -77,7 +72,8 @@ what the code gives
   [Godiva], [0.9995], [1.0000],
   [Jezebel], [1.0003], [1.0000],
 )
-#credit[Illustrative values.]
+#align(center, text(size: 0.65em, fill: luma(80))[Illustrative data])
+#speaker-note[The values are illustrative.]
 
 // Two closing pages: the resources, then a thank-you page with no heading.
 #resources-slide(qr: "https://typst.app/universe")[

@@ -16,8 +16,6 @@
   config-info(
     title: T([Turbulence and leading-edge heat transfer], [Turbulence et transfert thermique au bord d’attaque],
       [湍流与前缘传热], [紊流與前緣熱傳]),
-    subtitle: T([Why the standard correlations miss high turbulence], [Pourquoi les corrélations usuelles sous-estiment la forte turbulence],
-      [为什么标准关联式低估了强湍流], [為什麼標準關聯式低估了強紊流]),
     author: [#ph[Presenter name]],
     institution: [#ph[Department] · #ph[University]],
     date: datetime(year: 2026, month: 11, day: 7),
@@ -38,7 +36,6 @@
 #outline-slide()
 
 = #T([Question], [Question], [问题], [問題])
-#T([what the correlations assume], [ce que supposent les corrélations], [关联式的假设], [關聯式的假設])
 #section-image(tile(sym.quest))
 
 == #T([The gap], [La lacune], [研究空白], [研究空白])
@@ -47,16 +44,15 @@
   [Les aubes de turbine voient 20 % de turbulence, mais les corrélations ont été ajustées sous 5 %],
   [燃气轮机导叶面对 20% 的湍流，而关联式只在 5% 以下拟合],
   [燃氣渦輪導葉面對 20% 的紊流，而關聯式只在 5% 以下擬合],
-)]
+)#footnote[#ph[Author]. #ph[Title]. #ph[Journal] #ph[Volume], #ph[Pages] (#ph[Year]).]]
 #align(center, bars(((T([correlations], [corrélations], [关联式], [關聯式]), [5 %], 5), (T([engine vanes], [aubes de moteur], [发动机导叶], [發動機導葉]), [20 %], 20)),
   reference: none, floor: 0.0, w: 300pt, h: 180pt))
-#credit[#T([Illustrative: highest turbulence intensity in the data behind the correlations (gray) and at engine vanes (green).],
-  [Illustratif : turbulence maximale des données des corrélations (gris) et sur les aubes de moteur (vert).],
-  [示意：关联式数据（灰）与发动机导叶（绿）的最高湍流度。], [示意：關聯式資料（灰）與發動機導葉（綠）的最高紊流度。])]
+#align(center, text(size: 0.65em, fill: luma(80), T([Illustrative data], [Données illustratives], [示意数据], [示意資料])))
+#speaker-note[#T([The values are illustrative. Explain the gray correlation bar and the green engine-vane bar orally.],
+  [Les valeurs sont illustratives. Expliquer oralement la barre grise des corrélations et la barre verte des aubes.],
+  [数值为示意。口头解释灰色关联式柱与绿色发动机导叶柱。], [數值為示意。口頭解釋灰色關聯式柱與綠色發動機導葉柱。])]
 
 = #T([Method], [Méthode], [方法], [方法])
-#T([a grid upstream of a large-scale leading edge], [une grille en amont d’un bord d’attaque à grande échelle],
-  [大尺度前缘上游的格栅], [大尺度前緣上游的格柵])
 #section-image(rig())
 
 == #T([Test section], [Veine d’essai], [试验段], [試驗段])
@@ -81,10 +77,10 @@
 #align(center, grid(columns: 2, column-gutter: 40pt,
   wave(9, label: T([3 samples per period], [3 points par période], [每周期 3 个点], [每週期 3 個點])),
   wave(30, label: T([10 samples per period], [10 points par période], [每周期 10 个点], [每週期 10 個點]))))
-#credit[#T([Illustrative signal.], [Signal illustratif.], [示意信号。], [示意訊號。])]
+#align(center, text(size: 0.65em, fill: luma(80), T([Illustrative data], [Données illustratives], [示意数据], [示意資料])))
+#speaker-note[#T([The signal is illustrative.], [Le signal est illustratif.], [信号为示意。], [訊號為示意。])]
 
 = #T([Results], [Résultats], [结果], [結果])
-#T([what the measurements show], [ce que montrent les mesures], [测量结果], [量測結果])
 #section-image(box(width: 100%, height: 100%, align(center + horizon,
   bars((("", "", 1.0), ("", "", 1.08), ("", "", 1.17), ("", "", 1.35)), small: true, w: 220pt, h: 150pt))))
 
@@ -97,8 +93,10 @@
 )]
 #align(center, bars((("Tu 0.5 %", "1.00", 1.00), ("Tu 5 %", "1.08", 1.08), ("Tu 10 %", "1.17", 1.17), ("Tu 20 %", "1.35", 1.35)),
   ref-label: T([correlation], [corrélation], [关联式], [關聯式])))
-#credit[#T([Illustrative data: normalised Stanton number.], [Données illustratives : nombre de Stanton normalisé.],
-  [示意数据：归一化斯坦顿数。], [示意資料：歸一化史坦頓數。])]
+#align(center, text(size: 0.65em, fill: luma(80), T([Illustrative data], [Données illustratives], [示意数据], [示意資料])))
+#speaker-note[#T([The data are illustrative. Explain the normalised Stanton number orally.],
+  [Les données sont illustratives. Expliquer oralement le nombre de Stanton normalisé.],
+  [数据为示意。口头解释归一化斯坦顿数。], [資料為示意。口頭解釋歸一化史坦頓數。])]
 
 == #T([Solver choice], [Choix du solveur], [求解器选择], [求解器選擇])
 #lead[#T(
@@ -113,7 +111,8 @@
   [Runge–Kutta 4], [6 400], [0.9 × 10#super[−3]], [3.2],
   [Implicit (BDF2)], [3 200], [1.0 × 10#super[−3]], [1.9],
 ))
-#credit[#T([Illustrative data.], [Données illustratives.], [示意数据。], [示意資料。])]
+#align(center, text(size: 0.65em, fill: luma(80), T([Illustrative data], [Données illustratives], [示意数据], [示意資料])))
+#speaker-note[#T([The data are illustrative.], [Les données sont illustratives.], [数据为示意。], [資料為示意。])]
 
 // A lead that runs past two lines gets a red flag (theme option `checks`).
 == #T([Two-line check], [Contrôle des deux lignes], [两行检查], [兩行檢查])

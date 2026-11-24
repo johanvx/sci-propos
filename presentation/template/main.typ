@@ -10,40 +10,36 @@
 #show: presentation-theme.with(
   config-info(
     title: [A specific title: field, then what sets the work apart],
-    subtitle: [One line that says what the talk shows],
     author: [#ph[Presenter name]],
     institution: [#ph[Department] · #ph[University]],
     date: datetime.today(),
   ),
   lang: "en",              // "fr", "zh-Hans", "zh-Hant"
   style: "sans",           // or "serif"
-  section-label: "footer", // "2 Results · 5 / 7"; or "top", none
+  section-label: "footer", // "2 Results   5 / 7"; or "top", none
   contact: (lines: [#ph[Group name] · #ph[email\@example.org]], qr: "https://example.org"),
   files: p => path(p),     // lets the theme open your logo and screenshots
 )
 
-// An orienting picture on the title slide: the scope, the setting, or why it matters.
-#title-slide(image: rect(width: 100%, height: 200pt, fill: luma(235),
-  align(center + horizon)[#ph[Orienting picture]]))
+// The default is centered, with no subtitle. Add `image:` only when an
+// orienting picture helps. Use `subtitle: auto` or `subtitle: [...]` to opt in.
+#title-slide()
 #speaker-note[First sentence of the talk, learnt by heart.]
 
 #outline-slide()
 
 = Question
-why this matters
 
 // Every content slide: a short title (for finding the slide), a lead line
 // that states its point as one full sentence (at most two lines), and the
 // evidence: a figure, a table, an equation, code beside its output.
 == The gap
-#lead[The measured quantity varies by a factor of two across conditions that the models treat as one]
+#lead[The measured quantity varies by a factor of two across conditions that the models treat as one#footnote[#ph[Author]. #ph[Title]. #ph[Journal], #ph[Year].]]
 #align(center, rect(width: 420pt, height: 200pt, fill: luma(235),
   align(center + horizon)[#ph[Graph that shows the gap]]))
-#credit[Source: #ph[Author, year].]
 #speaker-note[Rehearsal script for this slide. Key phrases: …]
 
 = Method
-what we did
 
 == Code beside its output
 #lead[The output on the right comes from the code on the left]
@@ -59,10 +55,10 @@ $ k_"eff" = (nu Sigma_f) / Sigma_a $
   [A], [1.00], [–],
   [B], [0.98], [–],
 ))
-#credit[Illustrative values.]
+#align(center, text(size: 0.65em, fill: luma(80))[Illustrative data])
+#speaker-note[The values are illustrative.]
 
 = Results
-what the measurements show
 
 == Main result
 #lead[State the main result as one sentence with its key number]
