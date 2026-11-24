@@ -11,7 +11,7 @@ sizes. The topic is invented and the data are illustrative.
 | `talk.pptx` | The PowerPoint port, on `presentation-sans.potx` |
 | `previews/talk.pdf` | The Typst slides |
 | `previews/talk-handout.pdf` | The notes handout: each slide above its script, key phrases and references |
-| `previews/talk-pptx.pdf` | The PowerPoint port, rendered by LibreOffice |
+| `previews/talk-pptx.pdf` | The PowerPoint port, rendered page by page with macOS Quick Look |
 | `previews/sheet-typst.png`, `sheet-pptx.png` | Contact sheets of both |
 | `poster.typ` | The poster, on `sci-propos-poster`, reusing the talk's figures |
 | `previews/poster-a0.pdf`, `poster-48x36.pdf`, `poster-16x9.pdf` | The poster in A0 portrait, 48 × 36 in landscape and as a 16:9 e-poster |
@@ -22,7 +22,7 @@ sizes. The topic is invented and the data are illustrative.
 It follows the skill's conference-talk recipe:
 
 - a title slide with an orienting graph, then the `"map"` outline (one
-  picture per part) and section pages without descriptions;
+  picture per part) and section pages without explanatory notes;
 - six content slides, each with a short title, a one-sentence lead and one
   piece of evidence (graph, bar comparison, drawing with call-outs,
   calibration plot, field record, fouling record);
@@ -31,9 +31,9 @@ It follows the skill's conference-talk recipe:
 - one backup slide with a three-line table, outside the total.
 
 Read the leads alone and they tell the story. Each slide's notes hold a
-timed rehearsal script (9 minutes in all), three or four key phrases, and
-placeholders for full references; the first and last sentences are marked
-to learn by heart.
+timed rehearsal script (9 minutes in all) and three or four key phrases.
+Numbered footnotes hold full references, and short labels identify illustrative
+data beside the evidence. The first and last sentences are marked to learn by heart.
 
 ## Building
 
@@ -69,19 +69,22 @@ The port follows the skill's porting rules. With python-pptx:
    `presentation.main+xml`, and delete the style-guide slides.
 2. Add one slide per Typst slide by layout name: Title with Image, Outline
    Map, Section with Image, Title Only, Conclusion.
-3. Fill the title, lead and credit placeholders with the same text, and copy
-   each speaker note as plain text.
+3. Fill the title and lead placeholders with the same text, copy each
+   footnote beside its marker, and copy each speaker note as plain text.
 4. For the figures, compile a copy of the deck with
-   `#show <sp-lead>: hide` and `#show <sp-credit>: hide`, render it at
-   300 dpi, crop each figure, and insert it at its native size, centered in
+   `#show <sp-lead>: hide`, render it at 300 dpi, crop each figure, and
+   insert it at its native size, centered in
    the body area. The miniatures, map tiles and QR code are cropped the same
    way.
 5. Rebuild the backup table as a native three-line table.
 6. python-pptx doesn't copy footer and slide-number placeholders from a
    layout: copy them from the layout into each slide, write the locator
-   text ("1 Need ·"), and add " / 12" after the number field on the regular
-   slides.
+   text ("1 Need"), and add " / 12" after the number field on the regular
+   slides. Keep the locator and number at their template coordinates and
+   update the cached field text for renderers that do not recalculate fields.
+   Copy each footer placeholder's index as well as its geometry, then validate
+   the deck with `powerpoint/source/validate.py`.
 
 Deviations from the Typst deck: Office fonts (Calibri), figures and
-call-outs as pictures rather than native shapes, a static total, and a
-footer locator that sits a little apart from the number.
+call-outs as pictures rather than native shapes, and a static total. The
+Quick Look PDF is a raster preview, not the editable deck's native PDF export.
