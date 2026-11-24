@@ -37,7 +37,7 @@ const COLOR = {
   primary: "00561F",
   text: "141414",     // luma(20)
   muted: "6E6E6E",    // luma(110), 5:1 on white: labels, descriptions, inactive sections
-  credit: "505050",   // luma(80), 8:1: credit lines
+  footnote: "505050", // luma(80), 8:1: footnote references
   number: "3C3C3C",   // luma(60), 11:1: slide numbers
   faint: "CDCDCD",    // luma(205): title rule
   label: "707070",    // labels above code panels
@@ -79,13 +79,12 @@ const P = {
   // never shrunk (assertion-evidence). 22 pt in Typst.
   lead: ph("lead", "body", [X0, 68, W, 58], { fontSize: PT(22) }, "The point of this slide as one full sentence, at most two lines"),
   body: ph("body", "body", [X0, 136, W, 282], { valign: "middle" }, "Evidence: a figure, a table, an equation, a picture with call-outs"),
-  credit: ph("credit", "body", [X0, 420, W, 18], { fontSize: PT(13), color: COLOR.credit, valign: "bottom" }, "Source / credit line"),
-  // The footer locator "2 Results · 5 / 7": finish.py turns this placeholder
+  // The footer locator "2 Results   5 / 7": finish.py turns this placeholder
   // into a footer, filled with Insert › Header & Footer › Footer.
-  locator: ph("locator", "body", [360, 446, 373, 18], { fontSize: PT(14), color: COLOR.primary, align: "right", valign: "middle" }, "2 Section ·"),
+  locator: ph("locator", "body", [360, 446, 353, 18], { fontSize: PT(14), color: COLOR.primary, align: "right", valign: "middle" }, "2 Section"),
 };
 const RULE = { line: { x: IN(X0), y: IN(58), w: IN(W), h: 0, line: { color: COLOR.faint, width: PT(0.6) } } };
-// Left-aligned, so the number follows the locator at a constant gap ("2 Results · 5 / 7").
+// Fixed on every numbered layout. The locator ends 23 pt before this box.
 const SLIDE_NUMBER = { x: IN(736), y: IN(446), w: IN(65.89), h: IN(18), fontFace: FONT.body, fontSize: PT(14), color: COLOR.number, align: "left" };
 
 function defineLayouts(pres) {
@@ -97,23 +96,24 @@ function defineLayouts(pres) {
   const pic = (name, b, prompt) => ph(name, "pic", b, {}, prompt);
 
   L("Title", [
-    ph("title", "title", [X0, 140, W, 60], { fontFace: FONT.head, fontSize: PT(34), bold: true, color: COLOR.primary, align: "center", valign: "bottom" }, "A specific title: field, then what sets the work apart"),
-    ph("subtitle", "body", [X0, 220, W, 50], { fontSize: PT(22), align: "center" }, "One line that says what the talk shows"),
-    ph("author", "body", [X0, 340, W, 24], { align: "center", color: COLOR.primary }, "[Presenter name]"),
-    ph("institution", "body", [X0, 384, W, 22], { fontSize: PT(18), align: "center" }, "[Department] · [University]"),
-    ph("date", "body", [X0, 425, W, 22], { fontSize: PT(17), align: "center", color: "696969" }, "Date"),
+    ph("title", "title", [X0, 128, W, 60], { fontFace: FONT.head, fontSize: PT(34), bold: true, color: COLOR.primary, align: "center", valign: "bottom" }, "A specific title: field, then what sets the work apart"),
+    // Empty by default. Fill only when the subtitle adds necessary information.
+    ph("subtitle", "body", [X0, 202, W, 38], { fontSize: PT(22), align: "center" }, "Optional subtitle"),
+    ph("author", "body", [X0, 292, W, 26], { align: "center" }, "[Presenter name]"),
+    ph("institution", "body", [X0, 334, W, 26], { align: "center" }, "[Department] · [University]"),
+    ph("date", "body", [X0, 376, W, 26], { align: "center" }, "Date"),
   ], { slideNumber: undefined });
   // Text on the left, an orienting picture on the right: scope, setting, why it matters.
   L("Title with Image", [
-    ph("title", "title", [X0, 90, 360, 110], { fontFace: FONT.head, fontSize: PT(34), bold: true, color: COLOR.primary, valign: "bottom" }, "A specific title"),
-    ph("subtitle", "body", [X0, 210, 360, 50], { fontSize: PT(22) }, "One line that says what the talk shows"),
-    ph("author", "body", [X0, 340, 360, 24], { color: COLOR.primary }, "[Presenter name]"),
-    ph("institution", "body", [X0, 384, 360, 22], { fontSize: PT(18) }, "[Department] · [University]"),
-    ph("date", "body", [X0, 425, 360, 22], { fontSize: PT(17), color: "696969" }, "Date"),
+    ph("title", "title", [X0, 96, 360, 110], { fontFace: FONT.head, fontSize: PT(34), bold: true, color: COLOR.primary, valign: "bottom" }, "A specific title"),
+    ph("subtitle", "body", [X0, 218, 360, 38], { fontSize: PT(22) }, "Optional subtitle"),
+    ph("author", "body", [X0, 292, 360, 26], {}, "[Presenter name]"),
+    ph("institution", "body", [X0, 334, 360, 26], {}, "[Department] · [University]"),
+    ph("date", "body", [X0, 376, 360, 26], {}, "Date"),
     pic("image", [432, 60, 369.89, 360], "Orienting picture: the scope, the setting, or why the work matters"),
   ], { slideNumber: undefined });
   L("Outline", [P.title, RULE,
-    ph("body", "body", [X0, BODY_TOP, W, BODY_BOTTOM - BODY_TOP], { valign: "middle" }, "Sections with their descriptions (see the style guide)")]);
+    ph("body", "body", [X0, BODY_TOP, W, BODY_BOTTOM - BODY_TOP], { valign: "middle" }, "Section names (see the style guide)")]);
   // The mapping slide of the assertion-evidence approach: one picture per part.
   L("Outline Map", [P.title, RULE,
     pic("part 1 picture", [X0, 108, 237.96, 147], "Picture for part 1"),
@@ -127,25 +127,31 @@ function defineLayouts(pres) {
   L("Section with Image", [
     ph("body", "body", [X0, 48, 420, 377], { valign: "middle" }, "The outline, current section highlighted"),
     pic("image", [496, 88, 305.89, 297], "The section's picture")]);
-  L("Title and Content", content([P.lead, P.body, P.credit]));
+  L("Title and Content", content([P.lead, P.body]));
+  // Only this layout reserves a footnote region. Ordinary content slides keep
+  // their full evidence area. The body ends at 388, the rule at 400, and two
+  // reference lines end at 441, above the footer at 446.
+  L("Title and Content with Footnotes", content([
+    P.lead,
+    ph("body", "body", [X0, 136, W, 252], { valign: "middle" }, "Evidence; keep its bottom above 388 pt"),
+    ph("footnote", "body", [X0, 405, W, 36], { fontSize: PT(13), color: COLOR.footnote, fit: "none" }, "[1] Author. Title. Source (Year)."),
+    { line: { x: IN(X0), y: IN(400), w: IN(220), h: 0, line: { color: COLOR.faint, width: PT(0.6) } } },
+  ]));
   L("Two Content", content([P.lead,
     ph("left", "body", [X0, 136, 368.9, 282], { valign: "middle" }, "Left column"),
-    ph("right", "body", [432.99, 136, 368.9, 282], { valign: "middle" }, "Right column"),
-    P.credit]));
+    ph("right", "body", [432.99, 136, 368.9, 282], { valign: "middle" }, "Right column")]));
   L("Picture with Call-outs", content([P.lead,
-    pic("picture", [140, 143, 561.89, 272], "Picture: add call-outs as short text boxes joined by lines (see the style guide)"),
-    P.credit]));
+    pic("picture", [140, 143, 561.89, 272], "Picture: add call-outs as short text boxes joined by lines (see the style guide)")]));
   L("Code and Output", content([P.lead,
     ph("code", "body", [X0, 148, 420, 252], { fontFace: FONT.code, fontSize: PT(15), fill: { color: COLOR.codeBg }, margin: [PT(10), PT(10), PT(8), PT(8)], valign: "middle" }, "code, one line per paragraph"),
-    ph("output", "pic", [478, 148, 323.89, 252], {}, "Output: insert the picture rendered from the code"),
-    P.credit]));
+    ph("output", "pic", [478, 148, 323.89, 252], {}, "Output: insert the picture rendered from the code")]));
   L("Content with Aside", content([P.lead,
     ph("body", "body", [X0, 136, 506, 282], { valign: "middle" }, "Main content"),
     ph("aside", "body", [566, 136, 235.89, 282], { fontSize: PT(17), valign: "middle" }, "Side cards: copy them from the style guide")]));
   L("Step", content([
     ph("instruction", "body", [X0, 70, W, 26], {}, "One instruction: Menu → Item → Button"),
     pic("screenshot", [X0, 106, W, 333], "Screenshot: click the icon to insert the full-window screenshot")]));
-  L("Title Only", content([P.lead, P.credit]));
+  L("Title Only", content([P.lead]));
   // The last slide of a research talk: it stays up while people ask questions.
   // No section in the footer, and the logo stays.
   L("Conclusion", [P.title, RULE,
@@ -245,30 +251,43 @@ function rich(s, base = {}) {
   return out;
 }
 
-/** The "parts" outline: [(name, description)], `current` highlighted (0 = outline
- *  page). The number hangs in its own column, so names and descriptions line up.
- *  A description of null leaves it out. */
+/** The "parts" outline: section names only, `current` highlighted (0 =
+ *  outline page). Tuple input remains accepted for compatibility; the second
+ *  item is not rendered. Put section explanations in the speaker notes. */
 function outlineRuns(items, current = 0) {
   const indent = PT(32.18);
   const runs = [];
-  items.forEach(([name, note], i) => {
+  items.forEach(([name], i) => {
     const active = current === 0 || current === i + 1;
     const accent = active ? COLOR.primary : COLOR.muted;
-    const noteColor = current === 0 ? COLOR.muted : active ? COLOR.text : COLOR.muted;
     const last = i === items.length - 1;
     runs.push({ text: name, options: {
       bold: true, fontSize: PT(26), color: accent, align: "left",
       bullet: { type: "number", numberStartAt: i + 1, indent }, paraSpaceBefore: i ? PT(16) : 0,
-      ...(last && note == null ? {} : { breakLine: true }),
-    } });
-    if (note == null) return;
-    runs.push({ text: note, options: {
-      fontSize: PT(18), color: noteColor, align: "left", indentLevel: 0,
-      bullet: { code: "200B", indent }, paraSpaceBefore: PT(2),
       ...(last ? {} : { breakLine: true }),
     } });
   });
   return runs;
+}
+
+/** Superscript marker for a numbered footnote reference. */
+const footnoteRef = (number) => ({ text: `[${number}]`, options: { superscript: true } });
+
+/** A two-line reference footnote. The default fits the dedicated footnotes
+ *  layout. For another layout, set y and bottom after measuring its content. */
+function addFootnote(slide, number, text, { y = 400, width = W, size = 13, bottom = 446 } = {}) {
+  if (y + 41 > bottom - 5) throw new Error("addFootnote: the two-line region reaches the next slide element; move y up or shorten the reference");
+  slide.addShape("line", { x: IN(X0), y: IN(y), w: IN(220), h: 0,
+    line: { color: COLOR.faint, width: PT(0.6) }, objectName: "Footnote rule" });
+  slide.addText(`[${number}] ${text}`, { ...at([X0, y + 5, width, 36]),
+    fontFace: FONT.body, fontSize: PT(size), color: COLOR.footnote, margin: 0,
+    valign: "top", fit: "none", wrap: true, objectName: `Footnote ${number}` });
+}
+
+/** A short provenance or status label attached directly to the evidence. */
+function addEvidenceLabel(slide, text, b, { size = 13, align = "center" } = {}) {
+  slide.addText(text, { ...at(b), fontFace: FONT.body, fontSize: PT(size),
+    color: COLOR.footnote, align, margin: 0, fit: "none", objectName: "Evidence status" });
 }
 
 /** Side card: tinted box with a frame on one side (solid, dashed or dotted). */
@@ -311,4 +330,4 @@ function addCallout(slide, [px, py], [lx, ly], text, { size = 17, align = "left"
   slide.addText(text, { ...at([x, ly - h / 2, w, h]), fontFace: FONT.body, fontSize: PT(size), color: COLOR.text, align, valign: "middle", margin: PT(2), objectName: "Call-out label" });
 }
 
-module.exports = { F, IN, PT, STYLE, FONT, COLOR, THEME, X0, W, RIGHT, BODY_TOP, BODY_BOTTOM, QR, QR_X, defineLayouts, addCallout, at, titleSize, addTitle, addCode, paras, pkgRun, rich, outlineRuns, addCard, CARD_KINDS };
+module.exports = { F, IN, PT, STYLE, FONT, COLOR, THEME, X0, W, RIGHT, BODY_TOP, BODY_BOTTOM, QR, QR_X, defineLayouts, addCallout, at, titleSize, addTitle, addCode, paras, pkgRun, rich, outlineRuns, footnoteRef, addFootnote, addEvidenceLabel, addCard, CARD_KINDS };

@@ -1,12 +1,14 @@
 """Finish a pptxgenjs deck as a sci-propos PowerPoint file or template.
 
   * applies the theme colors and fonts (Latin and East Asian),
-  * puts the logo box on the slide master (top right on every layout) and a
-    centered one on the Title layout, which hides the master's (--no-logo: none),
+  * puts an independent header logo box on the slide master and one or more
+    normalized title logo boxes on the title layouts (--no-logo: none),
+  * arranges title logos horizontally, vertically or in a grid, with a common
+    height or width (--title-logos and --title-logo-*),
   * colors list bullets with the primary color,
   * names the master and renames pptxgenjs' empty layout to "Blank",
   * turns the "locator" placeholder into a footer (Insert › Header & Footer
-    › Footer fills it: "2 Results ·", before the slide number), and gives it
+    › Footer fills it: "2 Results", before the slide number), and gives it
     and the slide number the same inset-free, centered text box,
   * replaces the broken PNG fallbacks pptxgenjs writes for SVG pictures,
   * optionally appends " / N" to the slides' numbers (--total): N stops at the
@@ -16,6 +18,9 @@
 usage:
   python3 finish.py in.pptx out.(pptx|potx) --theme theme.json
                     [--total [--total-n N]] [--no-logo]
+                    [--title-logos N] [--title-logo-layout horizontal|vertical|grid]
+                    [--title-logo-fit height|width] [--title-logo-columns N]
+                    [--title-logo-size PT] [--title-logo-gutter PT]
 
 N is --total-n if given; otherwise the number of slides before the first
 section named like "Appendix" or "Backup" (also Annexe, Anhang, 附录, 附錄);
@@ -29,8 +34,20 @@ ap.add_argument("dst")
 ap.add_argument("--theme", required=True, help="theme JSON, as exported from style.js THEME")
 ap.add_argument("--total", action="store_true", help='append " / N" to slide numbers')
 ap.add_argument("--total-n", type=int, default=None, help="N for --total (default: slides before the backup section)")
-ap.add_argument("--no-logo", action="store_true", help="no logo placeholder on the master and the Title layout")
+ap.add_argument("--no-logo", action="store_true", help="no logo placeholder on the master and the title layouts")
+ap.add_argument("--title-logos", type=int, default=1, help="number of title logo placeholders (default: 1)")
+ap.add_argument("--title-logo-layout", choices=("horizontal", "vertical", "grid"), default="horizontal")
+ap.add_argument("--title-logo-fit", choices=("height", "width"), default="height", help="uniform placeholder dimension")
+ap.add_argument("--title-logo-columns", type=int, default=2, help="columns for --title-logo-layout=grid")
+ap.add_argument("--title-logo-size", type=float, default=None, help="uniform height or width in Typst points (defaults: 44 or 120)")
+ap.add_argument("--title-logo-gutter", type=float, default=16, help="gap between title logos in Typst points")
 args = ap.parse_args()
+if args.title_logos < 1 or args.title_logo_columns < 1:
+    ap.error("--title-logos and --title-logo-columns must be positive integers")
+if args.title_logo_size is not None and args.title_logo_size <= 0:
+    ap.error("--title-logo-size must be positive")
+if args.title_logo_gutter < 0:
+    ap.error("--title-logo-gutter cannot be negative")
 
 th = json.load(open(args.theme, encoding="utf-8"))
 F = 960 / 841.89
@@ -39,17 +56,82 @@ PRIMARY = th["colors"]["accent1"]
 BACKUP = re.compile(r"^\s*(appendix|appendices|backup|backups|back-up|annexes?|anhang|附录|附錄|备用|備用)", re.I)
 
 
-def logo_xml(shape_id, x, y, w, h):
+def logo_xml(shape_id, x, y, w, h, name="Header logo (replace)", label="Logo"):
     color = '<a:solidFill><a:schemeClr val="accent1"/></a:solidFill>'
+    # Very small fitted boxes keep their selection name but not a clipped label.
+    label_scale = min(1, h / 26)
+    font_size = max(1, round(11 * F * label_scale * 100))
+    inset = round(45720 * label_scale)
+    visible_label = label if h >= 12 else ""
     return (
-        f'<p:sp><p:nvSpPr><p:cNvPr id="{shape_id}" name="Logo (replace with your logo)" descr="Logo placeholder"/>'
+        f'<p:sp><p:nvSpPr><p:cNvPr id="{shape_id}" name="{name}" descr="Logo placeholder"/>'
         '<p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr>'
         f'<p:spPr><a:xfrm><a:off x="{EMU(x)}" y="{EMU(y)}"/><a:ext cx="{EMU(w)}" cy="{EMU(h)}"/></a:xfrm>'
         f'<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln w="{EMU(0.5)}">{color}</a:ln></p:spPr>'
-        '<p:txBody><a:bodyPr wrap="none" lIns="45720" tIns="0" rIns="45720" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/>'
-        f'<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="{round(11 * F * 100)}">{color}<a:latin typeface="+mn-lt"/></a:rPr><a:t>[Logo]</a:t></a:r></a:p>'
+        f'<p:txBody><a:bodyPr wrap="none" lIns="{inset}" tIns="0" rIns="{inset}" bIns="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/>'
+        f'<a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="{font_size}">{color}<a:latin typeface="+mn-lt"/></a:rPr><a:t>[{visible_label}]</a:t></a:r></a:p>'
         '</p:txBody></p:sp>'
     )
+
+
+def title_geometry(centered):
+    """Fit the logo group and title block on the page without overlap.
+
+    The group keeps its arrangement and aspect ratio. Oversized groups shrink
+    uniformly. The combined block is vertically centered, as in the Typst theme.
+    """
+    size = args.title_logo_size or (44 if args.title_logo_fit == "height" else 120)
+    w, h = (size * 2.4, size) if args.title_logo_fit == "height" else (size, size / 2.4)
+    n = args.title_logos
+    columns = n if args.title_logo_layout == "horizontal" else 1 if args.title_logo_layout == "vertical" else min(args.title_logo_columns, n)
+    rows = (n + columns - 1) // columns
+    row_widths = [min(columns, n - row * columns) * w
+                  + (min(columns, n - row * columns) - 1) * args.title_logo_gutter
+                  for row in range(rows)]
+    group_height = rows * h + (rows - 1) * args.title_logo_gutter
+    offsets = (74, 164, 206, 248) if centered else (122, 196, 238, 280)
+    text_height = offsets[-1] + 26
+    max_group_height = 449 - 24 - text_height  # 12 pt minimum top and bottom margins
+    scale = min(1, (761.89 if centered else 360) / max(row_widths), max_group_height / group_height)
+    total_height = group_height * scale + 24 + text_height
+    start_y = (473.56 - total_height) / 2
+    boxes = []
+    for i in range(n):
+        row, column = divmod(i, columns)
+        row_width = row_widths[row] * scale
+        left = (841.89 - row_width) / 2 if centered else 40
+        boxes.append((left + column * (w + args.title_logo_gutter) * scale,
+                      start_y + row * (h + args.title_logo_gutter) * scale,
+                      w * scale, h * scale))
+    title_y = start_y + group_height * scale + 24
+    return boxes, title_y, offsets
+
+
+def place_title_text(s, title_y, offsets):
+    """Move title placeholders in a layout or in an already-built title slide."""
+    metadata = {"101": offsets[0], "102": offsets[1], "103": offsets[2], "104": offsets[3]}
+
+    def fix(match):
+        sp = match.group(0)
+        ph = re.search(r'<p:ph\b[^>]*\bidx="(\d+)"', sp)
+        offset = 0 if 'type="title"' in sp else metadata.get(ph.group(1) if ph else None)
+        if offset is None:
+            return sp
+        return re.sub(r'(<a:off x="\d+" y=")\d+(")', rf'\g<1>{EMU(title_y + offset)}\2', sp, count=1)
+
+    return re.sub(r"<p:sp>.*?</p:sp>", fix, s, flags=re.S)
+
+
+def add_title_logos(s, centered):
+    if args.no_logo:
+        return s
+    boxes, title_y, offsets = title_geometry(centered)
+    s = place_title_text(s, title_y, offsets)
+    xml = []
+    for i, (x, y, w, h) in enumerate(boxes, start=1):
+        label = f"Logo {i}" if args.title_logos > 1 else "Logo"
+        xml.append(logo_xml(900 + i, x, y, w, h, name=f"Title logo {i} (replace)", label=label))
+    return s.replace("</p:spTree>", "".join(xml) + "</p:spTree>", 1)
 
 
 tmp = tempfile.mkdtemp()
@@ -98,20 +180,19 @@ def master(s):
     s = re.sub(r'<p:cSld(?: name="[^"]*")?>', f'<p:cSld name="{th["name"]}">', s, count=1)
     s = color_bullets(s)
     if not args.no_logo:
-        s = s.replace("</p:spTree>", logo_xml(900, 700.59, 12, 101.3, 26) + "</p:spTree>", 1)
+        s = s.replace("</p:spTree>", logo_xml(900, 700.59, 12, 101.3, 26, name="Header logo (replace)") + "</p:spTree>", 1)
     return s
 
 
 rw("ppt/slideMasters/slideMaster1.xml", master)
 
-# The locator: the body placeholder whose prompt is LOCATOR_PROMPT (pptxgenjs
-# doesn't keep placeholder names) becomes a footer placeholder; slides that
-# fill it point at it by its index.
-LOCATOR_PROMPT = "<a:t>2 Section ·</a:t>"
-LOCATOR_IDX = set()
+# The locator is identified by a prompt in each layout. Placeholder indices
+# are layout-local: the same index can mean an institution on the title layout.
+LOCATOR_PROMPT = "<a:t>2 Section</a:t>"
+LOCATOR_BY_LAYOUT = {}
 
 
-def to_footer(s):
+def to_footer(s, layout):
     def fix(m):
         sp = m.group(0)
         if LOCATOR_PROMPT not in sp:
@@ -119,7 +200,7 @@ def to_footer(s):
         sp = re.sub(r'(<p:cNvPr id="\d+" name=")[^"]*"', r'\1Footer locator"', sp, count=1)
         idx = re.search(r'<p:ph\s[^>]*idx="(\d+)"', sp)
         if idx:
-            LOCATOR_IDX.add(idx.group(1))
+            LOCATOR_BY_LAYOUT[layout] = idx.group(1)
         return re.sub(r'(<p:ph\s[^>]*)type="body"', r'\1type="ftr"', sp)
     return re.sub(r"<p:sp>.*?</p:sp>", fix, s, flags=re.S)
 
@@ -138,36 +219,57 @@ def foot_body(s):
     return re.sub(r"<p:sp>.*?</p:sp>", fix, s, flags=re.S)
 
 
-def slide_footer(s):
+def slide_footer(s, locator_idx):
     def fix(m):
         sp = m.group(0)
         idx = re.search(r'<p:ph\s[^>]*idx="(\d+)"', sp)
-        if idx and idx.group(1) in LOCATOR_IDX:
+        if locator_idx is not None and idx and idx.group(1) == locator_idx:
             return re.sub(r'(<p:ph\s[^>]*)type="body"', r'\1type="ftr"', sp)
         return sp
     return re.sub(r"<p:sp>.*?</p:sp>", fix, s, flags=re.S)
 
+layout_kinds = {}
 for n in names:
     if not re.match(r"ppt/slideLayouts/slideLayout\d+\.xml$", n):
         continue
     s = read(n)
     name = re.search(r'<p:cSld name="([^"]*)"', s).group(1)
+    layout_kinds[n] = name
     if name == "DEFAULT":
         s = s.replace('<p:cSld name="DEFAULT"', '<p:cSld name="Blank"', 1)
     if name in ("Title", "Title with Image", "Focus", "Black") and "showMasterSp" not in s:
         s = re.sub(r"<p:sldLayout ", '<p:sldLayout showMasterSp="0" ', s, count=1)
-    if name == "Title" and not args.no_logo:
-        s = s.replace("</p:spTree>", logo_xml(901, 356.6, 28, 128.7, 33.8) + "</p:spTree>", 1)
-    if name == "Title with Image" and not args.no_logo:
-        s = s.replace("</p:spTree>", logo_xml(901, 40, 28, 128.7, 33.8) + "</p:spTree>", 1)
-    s = foot_body(to_footer(s))
+    if name == "Title":
+        s = add_title_logos(s, centered=True)
+    if name == "Title with Image":
+        s = add_title_logos(s, centered=False)
+    s = foot_body(to_footer(s, n))
     # layouts keep the live slide-number field only: never a static total
     open(os.path.join(tmp, n), "w", encoding="utf-8").write(color_bullets(s))
 
 # ------------------------------------------------------------------ slides, in presentation order
+def slide_layout_file(name):
+    match = re.fullmatch(r"ppt/slides/(slide\d+)\.xml", name)
+    rels_name = f"ppt/slides/_rels/{match.group(1)}.xml.rels"
+    if rels_name not in names:
+        return None
+    target = re.search(r'Target="\.\./slideLayouts/(slideLayout\d+\.xml)"', read(rels_name))
+    return f"ppt/slideLayouts/{target.group(1)}" if target else None
+
+
+def adjust_title_slide(name, s):
+    if args.no_logo:
+        return s
+    kind = layout_kinds.get(slide_layout_file(name))
+    if kind not in ("Title", "Title with Image"):
+        return s
+    _, title_y, offsets = title_geometry(centered=kind == "Title")
+    return place_title_text(s, title_y, offsets)
+
+
 for n in names:
     if re.match(r"ppt/slides/slide\d+\.xml$", n):
-        rw(n, lambda t: foot_body(slide_footer(t)))
+        rw(n, lambda t: adjust_title_slide(n, foot_body(slide_footer(t, LOCATOR_BY_LAYOUT.get(slide_layout_file(n))))))
 rw("ppt/slideMasters/slideMaster1.xml", foot_body)
 
 pres = read("ppt/presentation.xml")

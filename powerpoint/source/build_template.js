@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const S = require("./style.js");
-const { PT, FONT, COLOR, at, addCode, paras, pkgRun, outlineRuns, addCard, addCallout, IN, X0, W } = S;
+const { PT, FONT, COLOR, at, addCode, paras, pkgRun, outlineRuns, footnoteRef, addFootnote, addEvidenceLabel, addCard, addCallout, IN, X0, W } = S;
 
 const assets = process.argv[2];
 const out = process.argv[3];
@@ -18,15 +18,15 @@ pres.title = "sci-propos presentation template";
 pres.theme = { headFontFace: FONT.head, bodyFontFace: FONT.body };
 S.defineLayouts(pres);
 
-const parts = [["Question", "what the correlations assume"], ["Method", "a grid upstream of a large leading edge"], ["Results", "what the measurements show"]];
+const parts = [["Question"], ["Method"], ["Results"]];
 let section = "Opening";
 let partNo = 0;
 const add = (layout, fill = {}, note = "") => {
   const s = pres.addSlide({ masterName: layout, sectionTitle: section });
   const f = { ...fill };
-  // The footer locator "2 Results ·" on content slides of a part.
-  if (partNo > 0 && !("locator" in f) && ["Title and Content", "Two Content", "Picture with Call-outs", "Code and Output", "Content with Aside", "Step", "Title Only"].includes(layout)) {
-    f.locator = `${partNo} ${parts[partNo - 1][0]} ·`;
+  // The footer locator "2 Results" on content slides of a part.
+  if (partNo > 0 && !("locator" in f) && ["Title and Content", "Title and Content with Footnotes", "Two Content", "Picture with Call-outs", "Code and Output", "Content with Aside", "Step", "Title Only"].includes(layout)) {
+    f.locator = `${partNo} ${parts[partNo - 1][0]}`;
   }
   for (const [k, v] of Object.entries(f)) s.addText(v, { placeholder: k });
   if (note) s.addNotes(note);
@@ -69,28 +69,27 @@ function rig(slide, [x, y, w, h]) {
   slide.addShape("line", { ...P(272, 130, 60, 0), line: { color: "3C3C3C", width: PT(1.6) } });
 }
 
-const REF = "Reference: [Author], “[Title],” [Journal] [volume], [pages] ([year]).";
+const REF_BODY = "[Author], “[Title],” [Journal] [volume], [pages] ([year]).";
+const REF = `Reference: ${REF_BODY}`;
 
 // ---------------------------------------------------------------- opening
 pres.addSection({ title: section });
 {
-  const s = add("Title with Image", {
+  add("Title", {
     title: "Turbulence and leading-edge heat transfer",
-    subtitle: "Why the standard correlations miss high turbulence",
     author: "[Presenter name]",
     institution: "[Department] · [University]",
     date: "[Date]",
-  }, "Layout: Title with Image. The picture orients the audience: what the talk is about and why it matters. Stay on this slide until the title has sunk in. Say the first sentence of the talk by heart.\n\n" + REF);
-  rig(s, [432, 90, 369.89, 206.7]);
+  }, "Layout: Title. The default is centered and has no subtitle. Author, affiliation and date share one text style. Use Title with Image only when an orienting picture helps. Fill the optional subtitle placeholder only when it adds necessary information. Stay on this slide until the title has sunk in. Say the first sentence of the talk by heart.\n\n" + REF);
 }
 {
   // Hidden in the slide show: tells people who receive the file where the handout is.
-  const s = add("Title Only", { title: "How to read this file", lead: "The speaker notes under each slide hold the details and full references: View › Notes Page, or File › Print › Notes Pages" },
+  const s = add("Title Only", { title: "How to read this file", lead: "Numbered footnotes hold slide references. Notes can also contain references: View › Notes Page, or File › Print › Notes Pages" },
     "Layout: Title Only, hidden (Slide Show › Hide Slide). Keep it second in decks you send: it doesn't project, but readers learn where the handout is.");
   s.hidden = true;
 }
 add("Outline", { title: "Outline", body: outlineRuns(parts) },
-  "Layout: Outline. Section names in green, descriptions in gray, aligned with the names. Descriptions are optional: leave them out for a defence (outlineRuns with null).");
+  "Layout: Outline. Section names have no explanatory notes. Put those explanations in the speaker notes.");
 {
   const s = add("Outline Map", { title: "Outline", "part 1": "1. Question", "part 2": "2. Method", "part 3": "3. Results" },
     "Layout: Outline Map, the mapping slide of the assertion-evidence approach: one picture per part. Repeat each picture on the first slide of its part.");
@@ -104,14 +103,15 @@ add("Outline", { title: "Outline", body: outlineRuns(parts) },
 // ---------------------------------------------------------------- part 1
 startPart(1);
 add("Section", { body: outlineRuns(parts, 1) },
-  "Layout: Section. Every section starts with one, the first included: current section green, its description black, the others gray.");
+  "Layout: Section. Every section starts with one, the first included: current section green, the others gray. No explanatory notes appear below the names.");
 {
-  const s = add("Title and Content", {
+  const s = add("Title and Content with Footnotes", {
     title: "The gap",
-    lead: "Gas-turbine vanes see 20 % turbulence; the correlations stop at 5 %",
-    credit: "Illustrative: highest turbulence intensity in the correlations' data (gray) and at engine vanes (green).",
-  }, "Layout: Title and Content. A short title to find the slide, the lead line that states its point as a sentence (at most two lines, never shrunk), and the evidence. Here a native chart: double-click it to edit the data.\n\nRehearsal script: …\nKey phrases: 20 % in engines · fitted below 5 %.\n\n" + REF);
-  barChart(s, [250, 154, 340, 250], ["correlations", "engine vanes"], [5, 20], { min: 0, format: '0" %"' });
+    lead: [{ text: "Gas-turbine vanes see 20 % turbulence; the correlations stop at 5 %" }, footnoteRef(1)],
+  }, "Layout: Title and Content with Footnotes. This layout reserves two lines for references and shortens only its evidence area. A short title finds the slide. The lead states its point as a sentence. Here a native chart: double-click it to edit the data. Explain the gray and green bars orally. The attached label identifies illustrative data. The footnote cites the source at the claim.\n\nRehearsal script: …\nKey phrases: 20 % in engines · fitted below 5 %.\n\n" + REF);
+  barChart(s, [250, 154, 340, 210], ["correlations", "engine vanes"], [5, 20], { min: 0, format: '0" %"' });
+  addEvidenceLabel(s, "Illustrative data", [250, 370, 340, 18]);
+  addFootnote(s, 1, REF_BODY);
 }
 
 // ---------------------------------------------------------------- part 2
@@ -135,7 +135,6 @@ startPart(2);
   const s = add("Code and Output", {
     title: "Code beside its output",
     lead: [pkgRun("demo"), { text: ": the output on the right comes from the code on the left" }],
-    credit: `Code: ${S.FONT.code} on a gray panel; lines never wrap.`,
   }, "Layout: Code and Output. Paste code into the gray panel (keep lines short) and insert the rendered output in the picture placeholder. Here the colors are Typst's own highlighting.");
   addCode(s, code, [40, 241, 430, 64]);
   const h = 300 * 113 / 726;
@@ -164,13 +163,13 @@ add("Section", { body: outlineRuns(parts, 3) });
   const s = add("Title and Content", {
     title: "Heat transfer",
     lead: "At 20 % turbulence, heat transfer at the leading edge rises by 35 %, which the correlations miss",
-    credit: "Illustrative data: normalised Stanton number.",
-  }, "The lead states the finding with its number; the chart is the evidence. The dashed line is a shape drawn over the chart.\n\n" + REF);
-  barChart(s, [150, 154, 470, 250], ["Tu 0.5 %", "Tu 5 %", "Tu 10 %", "Tu 20 %"], [1.0, 1.08, 1.17, 1.35], { ref: 1.0 });
+  }, "The lead states the finding with its number; the chart is the evidence. The dashed line is a shape drawn over the chart. The data are illustrative. Explain the normalised Stanton number orally.\n\n" + REF);
+  barChart(s, [150, 154, 470, 220], ["Tu 0.5 %", "Tu 5 %", "Tu 10 %", "Tu 20 %"], [1.0, 1.08, 1.17, 1.35], { ref: 1.0 });
+  addEvidenceLabel(s, "Illustrative data", [150, 380, 470, 18]);
 }
 {
   const s = add("Title Only", { title: "Solver choice", lead: "The implicit solver needs four times fewer steps for the same error" },
-    "A short table: three-line style, rules above and below the header and at the end, no vertical lines.");
+    "A short table: three-line style, rules above and below the header and at the end, no vertical lines. The values are illustrative.");
   const hdr = (t) => ({ text: t, options: { bold: true } });
   const rows = [[hdr("Solver"), hdr("Steps"), hdr("Error"), hdr("Time (s)")], ["Explicit Euler", "12 800", "1.0 × 10⁻³", "4.1"], ["Runge–Kutta 4", "6 400", "0.9 × 10⁻³", "3.2"], ["Implicit (BDF2)", "3 200", "1.0 × 10⁻³", "1.9"]];
   const thick = { type: "solid", pt: PT(2), color: COLOR.text }, thin = { type: "solid", pt: PT(0.6), color: COLOR.text }, none = { type: "none" };
@@ -181,7 +180,7 @@ add("Section", { body: outlineRuns(parts, 3) });
     return cell;
   }));
   s.addTable(table, { ...at([180, 204, 480, 130]), fontFace: FONT.body, fontSize: PT(20), color: COLOR.text, margin: [PT(3), PT(12), PT(3), PT(12)], colW: [IN(170), IN(95), IN(115), IN(100)] });
-  s.addText("Illustrative data.", { placeholder: "credit" });
+  addEvidenceLabel(s, "Illustrative data", [180, 340, 480, 18]);
 }
 {
   const s = add("Conclusion", {
