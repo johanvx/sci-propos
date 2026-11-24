@@ -43,18 +43,39 @@
   }
 }
 
-/// The logo: the theme's `logo` content, the file named by `--input logo`,
-/// or a small placeholder.
-#let logo-slot(height: auto) = context {
+// Scale the logo itself, not only its containing box. A box with a fixed
+// height can clip an image that keeps its intrinsic size.
+#let _fit-logo(item, height, width) = context {
+  let m = measure(item)
+  if m.width == 0pt or m.height == 0pt { return item }
+  let hr = if height == auto { none } else { height / m.height }
+  let wr = if width == auto { none } else { width / m.width }
+  let ratio = if hr == none { wr } else if wr == none { hr } else { calc.min(hr, wr) }
+  box(width: m.width * ratio, height: m.height * ratio,
+    scale(ratio * 100%, origin: top + left, reflow: true, item))
+}
+
+/// A logo scaled to a uniform height or width. The source defaults to the
+/// theme's `logo` content, the file named by `--input logo`, or a placeholder.
+/// Pass `logo:` to render an independent title-page logo. If both dimensions
+/// are given, the logo fits inside them without distortion.
+#let logo-slot(height: auto, width: auto, logo: auto) = context {
   let c = cfg()
-  let lh = if height == auto { c.logo-height } else { height }
-  if c.logo == none { return none }
-  if type(c.logo) == content { return box(height: lh, c.logo) }
-  let file = sys.inputs.at("logo", default: "")
-  if file != "" and c.files != none {
-    image((c.files)(file), height: lh)
+  let source = if logo == auto { c.logo } else { logo }
+  if source == none { return none }
+  let item = if type(source) == content {
+    source
+  } else if source == auto {
+    let file = sys.inputs.at("logo", default: "")
+    if file != "" and c.files != none {
+      image((c.files)(file))
+    } else {
+      box(height: c.logo-height, stroke: 0.5pt + c.primary, inset: (x: 5pt),
+        align(horizon, text(size: 0.5 * c.logo-height, fill: c.primary)[\[#tr("logo")\] #h(0.3em) #text(size: 0.75em, raw("logo.svg"))]))
+    }
   } else {
-    box(height: lh, stroke: 0.5pt + c.primary, inset: (x: 5pt),
-      align(horizon, text(size: 0.5 * lh, fill: c.primary)[\[#tr("logo")\] #h(0.3em) #text(size: 0.75em, raw("logo.svg"))]))
+    panic("logo: expected content, auto or none, got " + type(source))
   }
+  let h = if height == auto and width == auto { c.logo-height } else { height }
+  _fit-logo(item, h, width)
 }

@@ -36,9 +36,8 @@
   slide-level: 2,
   outline-style: "parts",
   numbering: (section: true, subsection: true, title: false),
-  section-label: "footer",   // "footer" (2 Results · 5 / 7), "top" or none
-  descriptions: true,        // lines under section names in outlines and section pages
-  logo-on: "all",            // "all" or "title-closing"
+  section-label: "footer",   // "footer" (2 Results   5 / 7), "top" or none
+  logo-on: "all",            // "all", "content", "title-closing" or none
   contact: none,             // (photo:, lines:, qr:) for the conclusion band and contact slide
   checks: true,              // flag leads longer than two lines
   title-rule: true,

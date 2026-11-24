@@ -3,8 +3,8 @@
 
 #import "config.typ": cfg
 
-/// A small gray line for sources, versions and notes ("Illustrative data").
-/// On a slide, at the top level of its body, it is moved to the bottom.
+/// A small gray line for sources, versions and notes in posters and documents.
+/// Presentation slides use attached footnotes instead of detached credit lines.
 #let credit(body) = [#context block(width: 100%, above: 0pt, below: 0pt,
   text(size: cfg().credit-size, fill: cfg().credit-color, body))<sp-credit>]
 
