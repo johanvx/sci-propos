@@ -1,55 +1,51 @@
-// A new report with sci-propos-writing.
 // Build: typst compile main.typ
-// Other document types (letter, memo, paper): see the package README.
-#import "@preview/sci-propos-writing:0.1.0": *
+// Other document types (`paper`, `memo`, `letter`): see the package README.
+#import "@preview/sci-propos-writing:0.2.0": *
 
 #show: report.with(
-  kind: [#ph[Laboratory report]],          // or Design report, Technical report; none to omit
-  title: [A Specific Title: Name the Field, Then What Sets the Work Apart],
-  authors: ([#ph[Author one]], [#ph[Author two]]),
-  affiliation: [#ph[Course or department] · #ph[University]],
+  kind: [Technical Report],
+  doc-id: [TR-2026-01],
+  title: [Report Title],
+  authors: ([Author One], [Author Two]),
+  affiliation: [Department, Institution],
   date: datetime.today(),
-  lang: "en",                               // "fr", "zh-Hans", "zh-Hant"
-  style: "serif",                           // or "sans"
-  paper: "a4",                              // or "us-letter"
-  // An informative summary: scope, method, the main results with their numbers,
-  // and what they mean. It must stand on its own; write it last.
-  summary: [#ph[What was done, how, what was found (with numbers), and what it means.]],
+  lang: "en",              // "en" or "zh-Hans"
+  paper: "a4",             // "a4" or "us-letter"
+  // accent: rgb("#00561F"), // optional single institutional color (default: pure black)
+  summary: [Concise summary of scope, method, quantitative results, and conclusions.],
 )
 
 = Introduction
 
-// What the work is (scope and limits), why it matters, the background a reader
-// needs, the objectives (the conclusions will check them), and a map of the report.
-#ph[The first sentence orients the reader and takes a step: what was studied and why it matters.]
+State the objective, scope, and context of the work.
 
-= Procedures
+= Method
 
-// A first-person narrative of what was done, enough for someone to repeat it.
-#ph[Apparatus, conditions, and the steps that could change the result.]
+Describe the governing equations, setup, and numerical or experimental procedure:
 
-= Results and Discussion
+$ frac(partial u, partial t) + nabla dot bold(F)(u) = S(u) $ <eq:model>
 
-// Results with their analysis, errors and their effect on the conclusions.
-// Refer to every figure and table in the text before it appears.
-#ph[The main result first, then its evidence:] see @fig:main.
+= Results
+
+Summarize the key quantitative findings in @tab:summary.
 
 #figure(
-  rect(width: 70%, height: 4cm, fill: luma(240)),
-  caption: [#ph[An identifying phrase.] #ph[One or two sentences on what to notice.]],
-) <fig:main>
+  table(
+    columns: 4,
+    align: (left, right, right, right),
+    table.header([Case], [DOFs], [$L_2$ Error], [Time (s)]),
+    [Coarse], [1 024], [$4.12 times 10^(-3)$], [0.4],
+    [Fine], [16 384], [$2.61 times 10^(-4)$], [1.9],
+  ),
+  caption: [Mesh convergence summary for the reference benchmark.],
+) <tab:summary>
 
 = Conclusions
 
-// The results in the context of the whole work; check each objective.
-// No new evidence. Next steps, if any.
-#ph[Each objective, and whether it was met.]
+Summarize whether each objective was met and note any limitations.
 
 #show: appendix
 
-= Raw Data
+= Supplementary Data
 
-// Each appendix has a beginning, a middle and an end, and the text points to it.
-#ph[What this appendix holds and why.]
-
-// #bibliography("refs.bib", style: "chicago-author-date")   // or "ieee"
+Additional derivations or raw tables go here.

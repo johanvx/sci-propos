@@ -1,15 +1,15 @@
 [package]
 name = "sci-propos-writing"
-version = "0.1.0"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["Johan Xie <johanpoisson@outlook.com>"]
 license = "MIT AND MIT-0"
 repository = "https://github.com/johanvx/sci-propos"
-description = "Scientific letters, memos, reports and papers."
-keywords = ["letter", "memo", "report", "paper", "laboratory", "scientific", "engineering", "academic"]
+description = "Minimalist technical reports, preprints, memos, and cover letters."
+keywords = ["report", "paper", "memo", "letter", "scientific", "engineering", "academic"]
 categories = ["report", "paper", "office"]
 compiler = "0.15.0"
-exclude = ["gallery/", "tests/", "previews/", "*.pdf"]
+exclude = ["tests/", "previews/", "*.pdf"]
 
 [template]
 path = "template"
