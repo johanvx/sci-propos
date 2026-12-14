@@ -1,58 +1,70 @@
-// Defaults and the shared configuration state. A theme (presentation,
-// poster, document) fills the state once; helpers read it inside `context`.
+// Shared palette and configuration state.
+//
+// Default palette is pure-black minimalist on crisp white paper, paired with
+// low-chroma neutral grays (adapted from Lettepa's OKLCH neutral steps) for
+// clean visual layering without decorative clutter. Users may supply a single
+// institutional `accent` color (e.g., `rgb("#00561F")`).
+
+#let palette = (
+  paper: rgb("#ffffff"),
+  ink: rgb("#141414"),
+  secondary: rgb("#47484c"),  // captions, secondary text (~9.1:1 on white)
+  muted: rgb("#5e616d"),      // page numbers, footnotes, sources (~6.2:1 on white)
+  subtle: rgb("#b2bbbe"),     // comparison/control chart series, subtle ticks
+  rule: rgb("#c4cbcf"),       // thin structural dividers
+  surface: rgb("#f5f6f7"),    // code blocks and optional subtle callouts
+)
+
+// High-contrast, restrained categorical colors for multi-series charts on white.
+#let chart-colors = (
+  rgb("#1661ab"),  // deep blue
+  rgb("#c21f30"),  // crimson
+  rgb("#806332"),  // bronze / ochre
+  rgb("#1e9eb3"),  // cyan-blue
+  rgb("#12aa9c"),  // teal
+)
+
+/// Resolve an optional accent color. `none` / `auto` yields pure black ink.
+#let resolve-accent(accent) = {
+  if accent == none or accent == auto {
+    (accent: palette.ink, has-accent: false)
+  } else {
+    assert(type(accent) == color, message: "sci-propos: accent must be a color or none")
+    (accent: accent, has-accent: true)
+  }
+}
 
 #let defaults = (
-  primary: rgb("#00561f"),
-  text-color: luma(20),
-  muted: luma(110),          // gray for de-emphasized text (inactive sections, labels): #6E6E6E, 5:1 on white
-  credit-color: luma(80),    // credit lines: #505050, 8:1
-  footer-color: luma(60),    // slide numbers: #3C3C3C, 11:1; the footer's section is in the primary color
-  faint: luma(205),          // hairlines
-  table-rule: 1.5pt,         // three-line tables: top and bottom rules
-  table-midrule: 0.5pt,      // the rule under the header: a third as thick, so the
-                             // difference shows on screen too
+  // Colors
+  paper: palette.paper,
+  ink: palette.ink,
+  secondary: palette.secondary,
+  muted: palette.muted,
+  subtle: palette.subtle,
+  rule: palette.rule,
+  surface: palette.surface,
+  accent: palette.ink,
+  has-accent: false,
+  // Language & style
   lang: "en",
   style: "sans",
-  // sizes (16:9 page, 474 pt high)
-  base-size: 20pt,
-  title-size: 28pt,
-  lead-size: 22pt,           // the slide's sentence (assertion) under the title
-  lead-weight: "medium",
-  label-size: 13pt,
-  code-size: 15pt,
-  code-leading: 0.5em,
-  card-size: 17pt,
-  credit-size: 13pt,
-  footer-size: 14pt,
-  // geometry
-  margin-x: 40pt,
-  margin-top: 72pt,        // title band; 94pt when the section label sits above the title
-  margin-top-label: 94pt,
-  margin-bottom: 34pt,
-  header-ascent: 14pt,
-  logo-height: 26pt,
-  qr-size: 136pt,            // QR codes on the closing slides (about 4.8 cm)
-  // switches
-  slide-level: 2,
-  outline-style: "parts",
-  numbering: (section: true, subsection: true, title: false),
-  section-label: "footer",   // "footer" (2 Results   5 / 7), "top" or none
-  logo-on: "all",            // "all", "content", "title-closing" or none
-  contact: none,             // (photo:, lines:, qr:) for the conclusion band and contact slide
-  checks: true,              // flag leads longer than two lines
-  title-rule: true,
-  title-color: auto,
-  content-align: horizon,
-  frame-images: false,
-  // files
-  files: none,               // p => path(p), defined in the deck
-  logo: auto,
-  shots: auto,
-  shots-dir: "shots/",
-  shot-ext: ".png",
+  // Sizes (16:9 slide reference; themes override as needed)
+  base-size: 19pt,
+  title-size: 25pt,
+  lead-size: 17pt,
+  code-size: 14pt,
+  code-leading: 0.55em,
+  source-size: 12.5pt,
+  footer-size: 12.5pt,
+  qr-size: 120pt,
+  // Rules
+  table-rule: 1.2pt,
+  table-midrule: 0.5pt,
+  annotate-stroke: 0.85pt,
+  math-align: center,
 )
 
 #let sp-config = state("sci-propos-config", defaults)
 
-/// The current configuration (call inside `context`).
+/// Current theme configuration (call inside `context`).
 #let cfg() = sp-config.get()

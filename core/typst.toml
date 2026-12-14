@@ -1,12 +1,12 @@
 [package]
 name = "sci-propos-core"
-version = "0.1.0"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["Johan Xie <johanpoisson@outlook.com>"]
 license = "MIT"
 repository = "https://github.com/johanvx/sci-propos"
-description = "Style scientific slides, posters and documents alike."
-keywords = ["scientific", "engineering", "style", "academic"]
+description = "Shared minimalist typography, palette, and layout primitives for sci-propos."
+keywords = ["scientific", "engineering", "typography", "academic"]
 categories = ["components"]
 compiler = "0.15.0"
 exclude = ["tests/"]

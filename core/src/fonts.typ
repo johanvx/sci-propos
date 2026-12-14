@@ -1,68 +1,41 @@
-// Font choice. Typst bundles only Libertinus Serif, New Computer Modern and
-// DejaVu Sans Mono, and warns once for every listed family that is not
-// installed. So each role has a list of candidates, and:
-//   * given the installed families (`--input fonts=a,b,c`, e.g. from
-//     `typst fonts`), the theme uses the first installed candidate, with no
-//     warnings;
-//   * otherwise, or when no candidate is installed, it uses the first
-//     candidate only (one warning if missing).
-// Noto CJK fonts are named "Noto Sans SC" on Windows and macOS and
-// "Noto Sans CJK SC" on Linux; both are candidates.
+// Zero-configuration cross-platform font fallback stacks.
+// Typst bundles Libertinus Serif, New Computer Modern Math, and DejaVu Sans Mono.
+// Users may override any role directly with `font:`, `cjk-font:`, `code-font:`, or `math-font:`.
 
 #let candidates = (
-  sans: ("Noto Sans", "Arial"),
-  serif: ("Noto Serif", "Libertinus Serif"),
+  sans: ("Inter", "Noto Sans", "Helvetica Neue", "Arial"),
+  serif: ("Libertinus Serif",),
   mono: ("Noto Sans Mono", "DejaVu Sans Mono"),
   math: ("New Computer Modern Math",),
   cjk: (
-    sans: (
-      zh-Hans: ("Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei"),
-      zh-Hant: ("Noto Sans TC", "Noto Sans CJK TC", "Source Han Sans TC", "PingFang TC", "Microsoft JhengHei"),
-    ),
-    serif: (
-      zh-Hans: ("Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "SimSun"),
-      zh-Hant: ("Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU"),
-    ),
+    sans: ("Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei"),
+    serif: ("Noto Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun"),
   ),
 )
 
-/// Installed families passed with `--input fonts=a,b,c` (lowercase), or none.
-#let installed() = {
-  let s = sys.inputs.at("fonts", default: none)
-  if s == none { none } else { s.split(",").map(f => lower(f.trim())).filter(f => f != "") }
+#let _as-list(val, fallback) = {
+  if val == auto { fallback }
+  else if type(val) == array { val }
+  else { (val,) }
 }
 
-/// The families to use for one role: a user value wins; otherwise the first
-/// installed candidate, or the first candidate when nothing is known.
-/// Bundled fonts (Libertinus Serif, DejaVu Sans Mono, New Computer Modern Math)
-/// count as installed.
-#let pick(user, options) = {
-  if user != auto {
-    return if type(user) == array { user } else { (user,) }
-  }
-  let bundled = ("libertinus serif", "dejavu sans mono", "new computer modern math", "new computer modern")
-  let have = installed()
-  if have == none { return (options.first(),) }
-  let found = options.filter(f => lower(f) in have or lower(f) in bundled)
-  // Nothing installed: keep the first candidate, so Typst warns once and
-  // falls back (an empty list would be an error).
-  if found.len() > 0 { (found.first(),) } else { (options.first(),) }
-}
-
-/// The resolved font settings for a style ("sans" or "serif") and language.
+/// Resolve font families for `style` ("sans" or "serif") and normalized `key` ("en" or "zh-Hans").
 #let resolve-fonts(style, key, font: auto, cjk-font: auto, code-font: auto, math-font: auto) = {
-  assert(style in ("sans", "serif"), message: "sci-propos: style must be \"sans\" or \"serif\", got " + repr(style))
-  let latin = pick(font, candidates.at(style))
-  let cjk = if key in ("zh-Hans", "zh-Hant") { pick(cjk-font, candidates.cjk.at(style).at(key)) } else { () }
-  // In Chinese text, Latin letters come from the Latin font and everything else
-  // (including CJK punctuation) from the CJK font.
-  let text-font = if cjk.len() > 0 {
+  assert(style in ("sans", "serif"),
+    message: "sci-propos: style must be \"sans\" or \"serif\", got " + repr(style))
+  let latin = _as-list(font, candidates.at(style))
+  let is-cjk = key == "zh-Hans"
+  let cjk = if is-cjk { _as-list(cjk-font, candidates.cjk.at(style)) } else { () }
+  let text-font = if is-cjk {
     latin.map(f => (name: f, covers: "latin-in-cjk")) + cjk
-  } else { latin }
+  } else {
+    latin
+  }
+  let mono = _as-list(code-font, candidates.mono)
   (
     text: text-font,
-    code: pick(code-font, candidates.mono) + cjk,
-    math: pick(math-font, candidates.math),
-    cjk: cjk.len() > 0,
+    code: if is-cjk { mono + cjk } else { mono },
+    math: _as-list(math-font, candidates.math),
+    cjk: is-cjk,
   )
 }
