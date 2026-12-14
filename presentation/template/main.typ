@@ -1,79 +1,68 @@
-// A new talk with sci-propos-presentation (assertion-evidence slides).
 // Build: typst compile main.typ
-// Screenshots and logo show as placeholders until you list them:
-//   shots: ("step-1",) and logo: image("logo.svg") below, or
-//   typst compile --input shots=step-1 --input logo=logo.svg main.typ
-// Handout with each slide above its notes: --input handout=notes
-// See the README ("Building") for fonts.
-#import "@preview/sci-propos-presentation:0.1.0": *
+// Handout with speaker notes: typst compile --input handout=notes main.typ handout.pdf
+#import "@preview/sci-propos-presentation:0.2.0": *
 
 #show: presentation-theme.with(
-  config-info(
-    title: [A specific title: field, then what sets the work apart],
-    author: [#ph[Presenter name]],
-    institution: [#ph[Department] · #ph[University]],
-    date: datetime.today(),
-  ),
-  lang: "en",              // "fr", "zh-Hans", "zh-Hant"
-  style: "sans",           // or "serif"
-  section-label: "footer", // "2 Results   5 / 7"; or "top", none
-  contact: (lines: [#ph[Group name] · #ph[email\@example.org]], qr: "https://example.org"),
-  files: p => path(p),     // lets the theme open your logo and screenshots
+  title: [Presentation Title],
+  author: [Author Name],
+  institution: [Department, Institution],
+  date: datetime.today(),
+  lang: "en",              // "en" or "zh-Hans"
+  style: "sans",           // "sans" or "serif"
+  // accent: rgb("#00561F"), // optional single institutional color (default: pure black)
+  // logo: image("logo.svg"),
+  // section-slides: false,  // set false for short talks without divider slides
 )
 
-// The default is centered, with no subtitle. Add `image:` only when an
-// orienting picture helps. Use `subtitle: auto` or `subtitle: [...]` to opt in.
 #title-slide()
-#speaker-note[First sentence of the talk, learnt by heart.]
 
 #outline-slide()
 
-= Question
+= Background
 
-// Every content slide: a short title (for finding the slide), a lead line
-// that states its point as one full sentence (at most two lines), and the
-// evidence: a figure, a table, an equation, code beside its output.
-== The gap
-#lead[The measured quantity varies by a factor of two across conditions that the models treat as one#footnote[#ph[Author]. #ph[Title]. #ph[Journal], #ph[Year].]]
-#align(center, rect(width: 420pt, height: 200pt, fill: luma(235),
-  align(center + horizon)[#ph[Graph that shows the gap]]))
-#speaker-note[Rehearsal script for this slide. Key phrases: …]
+== Motivation
+#lead[Optional concise takeaway beneath the title]
+
+- State the core problem clearly and concisely.
+- Keep visual evidence and formulas at full scale.
+- Cite sources directly with `#footnote[...]` or `#footcite(<key>)`.
 
 = Method
 
-== Code beside its output
-#lead[The output on the right comes from the code on the left]
-#demo(```typst
-$ k_"eff" = (nu Sigma_f) / Sigma_a $
-```.text)
+== Model and discretization
 
-== A table
-#lead[Case B stays within 2 % of case A]
-#align(center, table(
-  columns: 3,
-  [Case], [Value], [Unit],
-  [A], [1.00], [–],
-  [B], [0.98], [–],
-))
-#align(center, text(size: 0.65em, fill: luma(80))[Illustrative data])
-#speaker-note[The values are illustrative.]
+#cols(ratios: (1.2fr, 1fr), align: left + horizon)[
+  $ frac(partial u, partial t) + nabla dot bold(F)(u) = S(u) $
+
+  #callout(title: [Key property])[
+    Second-order accuracy in space and time with local conservation.
+  ]
+][
+  - Structured or unstructured mesh
+  - Implicit time integration
+  - Direct comparison against reference solution
+]
 
 = Results
 
-== Main result
-#lead[State the main result as one sentence with its key number]
-#align(center, annotate(rect(width: 380pt, height: 200pt, fill: luma(235)),
-  (x: 70%, y: 30%, dx: 80pt, dy: -40pt, label: [#ph[call-out]])))
+== Convergence comparison
 
-// The last slide of a research talk: it stays up while people ask questions.
-#conclusion-slide(
-  lead: [In summary, restate the talk's main takeaway in one sentence],
-  points: ([First supporting assertion], [Second supporting assertion], [Third supporting assertion]),
-)
-#speaker-note[Last sentence of the talk, learnt by heart. Pause, thank the audience, then invite questions.]
+#align(center, table(
+  columns: 4,
+  align: (left, right, right, right),
+  table.header([Method], [Steps], [$L_2$ Error], [Time (s)]),
+  [Scheme A], [12 800], [$1.0 times 10^(-3)$], [4.1],
+  [Scheme B], [6 400], [$9.0 times 10^(-4)$], [3.2],
+  [Proposed], [3 200], [$9.5 times 10^(-4)$], [1.9],
+))
 
-// Backup slides for the questions don't increase the total.
+#closing-slide(title: [Summary], contact: [author\@institution.edu])[
+  - First key result with quantitative metric.
+  - Second key result and practical implication.
+  - Next step or open question for discussion.
+]
+
 #show: appendix
 
-== Backup: details
-#lead[Details that the committee or audience may ask about]
+== Backup: sensitivity check
+Additional figures or tables for Q&A do not inflate the slide count.

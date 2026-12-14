@@ -1,28 +1,38 @@
-// Compile four times to verify the corner-logo roles:
-//   --input logo-mode=all|content|title-closing|none
-// Expected: 5 pages. The independent title logo stays on page 1. In "all",
-// every later page has the corner logo. In "content", only page 4 has it. In
-// "title-closing", only page 5 has it. In "none", no later page has it.
 #import "../../lib.typ": *
 
-#let logo-mode = sys.inputs.at("logo-mode", default: "content")
+#let mark(label, w: 60pt, h: 24pt) = rect(
+  width: w, height: h, stroke: 0.75pt + luma(60), fill: luma(248),
+  align(center + horizon, text(size: 10pt, weight: "bold", label)),
+)
+
 #show: presentation-theme.with(
-  config-info(title: [Logo modes], author: [Presenter]),
-  logo: rect(width: 60pt, height: 20pt, fill: rgb("#00561f")),
-  logo-on: if logo-mode == "none" { none } else { logo-mode },
+  title: [Multi-Institution Joint Review],
+  author: [Research Team],
+  date: datetime(year: 2026, month: 12, day: 11),
+  logo: mark([Lab A]),
+  logo-on: "content",
+  title-logos: (
+    items: (mark([Lab A], w: 68pt), mark([Univ B], w: 50pt), mark([Center C], w: 80pt)),
+    layout: "horizontal",
+    fit: "height",
+    size: 32pt,
+    gutter: 18pt,
+  ),
 )
 
 #title-slide()
-#outline-slide()
 
-= Section
+= Overview
 
-== Content
-Evidence.
+== Content slide with header logo
+The top-right corner logo appears only when `logo` is supplied and `logo-on` allows it.
 
-#conclusion-slide(
-  lead: [In summary, the logo mode controls the corner mark],
-  points: ([One point],),
-  contact: none,
-  questions: none,
+#title-slide(
+  title: [Grid Logo Variant],
+  logos: (
+    items: (mark([A]), mark([B]), mark([C]), mark([D])),
+    layout: "grid",
+    columns: 2,
+    size: 26pt,
+  ),
 )
