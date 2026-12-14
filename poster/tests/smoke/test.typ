@@ -1,51 +1,59 @@
-// Every element on an A0 poster: band, sections, message figures, a table,
-// a list, call-outs, code, and the full bottom band. Expect 1 page.
 #import "../../lib.typ": *
 
 #show: poster.with(
-  title: [Every element of the poster fits on one A0 page],
-  authors: [#ph[Ada Author]#inst(1), #ph[Bo Author]#inst(1, 2)],
-  affiliation: [#inst(1)#ph[Department, University] · #inst(2)#ph[Laboratory]],
-  graphic: rect(width: 100%, height: 120mm, fill: luma(225)),
-  points: [A free-form highlight block also works.],
-  qr: "https://example.org/poster",
-  contact: [#ph[email\@example.org]],
-  references: [[1] #ph[Reference one.] \ [2] #ph[Reference two.]],
-  acknowledgments: [#ph[Funding.]],
-  logos: box(width: 120mm, height: 30mm, stroke: 1pt + luma(150)),
+  size: sys.inputs.at("size", default: "a0"),
+  lang: sys.inputs.at("lang", default: "en"),
+  accent: if sys.inputs.at("accent", default: "none") == "green" { rgb("#00561F") } else { none },
+  title: [Second-Order Implicit Transport Solver Halves Runtime at Matched Accuracy],
+  authors: [Ada Lovelace#inst(1), Alan Turing#inst(2)],
+  affiliation: [#inst(1)Institute of Technology · #inst(2)Center for High-Performance Computing],
+  summary: [Locally conservative finite-volume discretization with AMG-preconditioned BDF2 achieves exact order $2.00$ and a $2.4 times$ speedup at 256 cores.],
+  contact: [Ada Lovelace · ada\@inst.edu],
+  references: [[1] Doe & Smith, *J. Comput. Eng.* 48, 112–128 (2024).],
+  acknowledgments: [Computing resources provided by the National HPC Center.],
 )
 
-= A section heading is a sentence that can run to two lines
+= 1. Motivation
 
-#lorem(30)
+Explicit time integration is severely step-size restricted on stiff transport
+meshes, wasting compute cycles well below the spatial accuracy threshold.
 
-#figure(rect(width: 100%, height: 150mm, fill: luma(235)), caption: [A caption under the figure.])
+#figure(
+  rect(width: 100%, height: 170mm, fill: palette.surface, stroke: 1pt + palette.rule,
+    align(center + horizon, text(fill: palette.muted)[Mesh and stiffness regime diagram])),
+  caption: [Computational domain with refined boundary layer.],
+)
 
-= Two figures can each carry their own message
+= 2. Method
 
-#grid(columns: (1fr, 1fr), column-gutter: 15mm,
-  message[The left one rises][#rect(width: 100%, height: 90mm, fill: luma(235))],
-  message[The right one falls][#rect(width: 100%, height: 90mm, fill: luma(235))])
+$ frac(partial u, partial t) + nabla dot bold(F)(u) = nabla dot (D nabla u) + S $
 
-= A short table compares three cases
-
-#figure(table(columns: 3, [Case], [Value], [Unit], [A], [1.00], [--], [B], [0.98], [--]),
-  caption: [Tables get their caption above.])
+- Second-order cell-centered finite-volume reconstruction.
+- Implicit BDF2 integration with Chebyshev-smoothed AMG preconditioning.
 
 #colbreak()
 
-= Call-outs name the parts of a picture
+= 3. Verification and Scaling
 
-#align(center, annotate(rect(width: 300mm, height: 160mm, fill: luma(235)),
-  (x: 30%, y: 40%, dx: 60mm, dy: -30mm, label: [inlet]),
-  (x: 70%, y: 70%, dx: -80mm, dy: 25mm, label: [outlet])))
+#figure(
+  rect(width: 100%, height: 220mm, fill: palette.surface, stroke: 1pt + palette.rule,
+    align(center + horizon, text(fill: palette.muted)[Convergence and strong-scaling curves])),
+  caption: [Second-order error decay (left) and 87% strong scaling to 4 096 cores (right).],
+)
 
-= Lists stay short
+#figure(
+  table(
+    columns: 4,
+    align: (left, right, right, right),
+    table.header([Method], [Steps], [$L_2$ Error], [Time (s)]),
+    [Explicit RK4], [6 400], [$9.0 times 10^(-4)$], [3.2],
+    [Implicit BDF2 + ILU], [3 200], [$9.5 times 10^(-4)$], [2.4],
+    [Implicit BDF2 + AMG], [3 200], [$9.5 times 10^(-4)$], [1.4],
+  ),
+  caption: [Benchmark comparison on the $128^2$ grid.],
+)
 
-- First point, one line.
-- Second point, one line.
-- Third point, one line.
+= 4. Conclusions
 
-= Code can sit beside its output
-
-#code-panel("#show: poster.with(size: \"a0\")", lang: "typst")
+- Full second-order accuracy confirmed across four grid refinements.
+- AMG preconditioning cuts total time-to-solution by more than $2 times$ relative to explicit and ILU baselines.

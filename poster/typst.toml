@@ -1,12 +1,12 @@
 [package]
 name = "sci-propos-poster"
-version = "0.1.0"
+version = "0.2.0"
 entrypoint = "lib.typ"
 authors = ["Johan Xie <johanpoisson@outlook.com>"]
 license = "MIT AND MIT-0"
 repository = "https://github.com/johanvx/sci-propos"
-description = "Assertion-evidence posters for scientific conferences."
-keywords = ["poster", "assertion-evidence", "scientific", "engineering", "conference", "academic", "betterposter"]
+description = "Clean Swiss-grid posters for scientific and engineering conferences."
+keywords = ["poster", "conference", "scientific", "engineering", "academic"]
 categories = ["poster"]
 compiler = "0.15.0"
 exclude = ["tests/", "previews/", "*.pdf"]

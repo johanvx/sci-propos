@@ -1,15 +1,6 @@
-# Tests
+# Poster tests
 
-Compile each file from the package folder with `--root .` (and the installed
-fonts with `--input fonts=…`), render every page and look at it. Expected
-page counts:
+Compile from the repository root after installing packages locally (`./scripts/install-local.sh`):
 
-| File | Pages |
-|---|---|
-| `smoke/test.typ` (A0: every element) | 1 |
-| `sizes/test.typ` with `--input size=` `a0`, `a0-landscape`, `a1`, `48x36`, `36x48`, `16:9` | 1 each |
-| `lang/fr.typ`, `lang/zh-Hans.typ`, `lang/zh-Hant.typ` | 1 each |
-| `overflow/test.typ` (too much text: the second page carries a red flag) | 2 |
-
-The repository's `examples/river-sensor/poster.typ` must also give one page
-with `--input size=` `a0`, `48x36` and `16:9`.
+- `smoke/test.typ` — A0 portrait pure-black default (1 page)
+- `--input size=48x36 --input accent=green smoke/test.typ` — 48 × 36 in landscape with institutional accent `#00561F` (1 page)

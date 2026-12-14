@@ -1,14 +1,10 @@
-// sci-propos-poster: assertion-evidence posters for science and engineering.
-// A sentence title states the main finding; each section is headed by its
-// message and shows large evidence; a bottom band holds the QR code,
-// contact, references, acknowledgments and logos. Sizes: A0 (portrait or
-// landscape), A1, 48 x 36 in, 36 x 48 in, and a 16:9 e-poster.
-//
-// The shared helpers of sci-propos-core are re-exported, so one import is
-// enough.
+// sci-propos-poster: minimalist Swiss-grid posters for scientific and
+// engineering conferences. Sizes: A0 (portrait or landscape), A1, 48x36 in,
+// 36x48 in, and 16:9 e-poster.
 
-#import "@preview/sci-propos-core:0.1.0": (
-  ph, pkg, credit, citet, citep, footcite, TeX, LaTeX, two-columns, scale-to-fit, pipeline,
-  annotate, code-panel, labelled, demo, shot, qr-code, inst, card, term, aside,
+#import "@preview/sci-propos-core:0.2.0": (
+  palette, chart-colors, hl, callout, source,
+  small, tiny, large, compact, vfill, hfill, citet, citep, inst,
+  cols, scale-to-fit, annotate, fit-logo, qr-code,
 )
-#import "src/poster.typ": poster, highlights, message, sizes, ladder
+#import "src/poster.typ": poster, sizes, ladder
