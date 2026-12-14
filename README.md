@@ -1,93 +1,80 @@
 # sci-propos
 
-Typst packages, and PowerPoint and Word templates, for scientific and
-engineering communication, built on the assertion-evidence approach of
-Michael Alley
-(*The Craft of Scientific Presentations*, *The Craft of Scientific Writing*):
-state each point as a sentence, then show the evidence.
+Minimalist Typst packages and native PowerPoint / Word templates for
+scientific and engineering communication: presentations, technical reports,
+preprints, memoranda, academic cover letters, and conference posters.
 
-| Folder | Package | Status |
+Designed for **pure human authoring** with zero decorative clutter:
+
+- **Pure-black ink on white paper by default**, layered with low-chroma neutral
+  grays for high data-ink ratio and crisp printing.
+- **Optional single institutional accent color** (for example
+  `accent: rgb("#00561F")` in Typst or `--accent 00561F` in PowerPoint/Word),
+  applied sparingly to structural anchors rather than flooding body text or
+  drawing tinted cards.
+- **Zero-boilerplate Typst**: compile directly with `typst compile main.typ`;
+  no wrapper scripts, no placeholder `[Logo]` boxes, no font-detection shell
+  pipelines.
+- **Clean Office templates**: PowerPoint `.potx` files open to a single blank
+  title slide backed by 8 essential layouts; Word `.dotx` files include true
+  automatic multi-level heading numbering, a centered/numbered Equation style,
+  and booktabs three-line tables.
+- **Languages**: English (`en`) and Simplified Chinese (`zh-Hans`).
+
+## Components
+
+| Folder | Package / Output | Description |
 |---|---|---|
-| `core/` | `sci-propos-core` 0.1.0: the shared style (palette, fonts, four languages, cards, code panels, tables, call-outs, QR codes) | ready |
-| `presentation/` | `sci-propos-presentation` 0.1.0: slides on Touying | ready |
-| `writing/` | `sci-propos-writing` 0.1.0: letters, memo reports, laboratory and formal reports, research papers | ready |
-| `poster/` | `sci-propos-poster` 0.1.0: assertion-evidence posters (A0, A1, 48 × 36 in, 16:9 e-poster) | ready |
-| `powerpoint/` | `presentation-sans.potx`, `presentation-serif.potx`, and poster templates in `posters/`: PowerPoint templates in the same look, and the sources that generate them | ready |
-| `word/` | `sci-propos-report.dotx` (A4, US Letter): a Word report template in the same look, and its generator | ready |
-| `examples/` | Work done with the skills: `river-sensor/`, a 10-minute conference talk in Typst and PowerPoint with its notes handout, and its poster in three sizes; `proofreading/`, a Word draft reviewed with comments | ready |
+| `core/` | `sci-propos-core` 0.2.0 | Shared minimalist palette, fonts, typography rules, and layout primitives |
+| `presentation/` | `sci-propos-presentation` 0.2.0 | High-signal slides on Touying (`sans` default, `serif` optional) |
+| `writing/` | `sci-propos-writing` 0.2.0 | Technical reports (`report`), preprints (`paper`), engineering briefs (`memo`), and cover letters (`letter`) |
+| `poster/` | `sci-propos-poster` 0.2.0 | Clean Swiss-grid posters (`a0`, `a0-landscape`, `a1`, `48x36`, `36x48`, `16:9`) |
+| `powerpoint/` | `presentation-{sans,serif}.potx`, `posters/*.potx` | Pure-Python generated PowerPoint templates with 8 essential layouts |
+| `word/` | `report-en.dotx`, `report-en-letter.dotx`, `report-zh.dotx` | Pure-Python generated Word report templates with auto multi-level numbering |
+| `examples/` | `solver-benchmark/` | End-to-end example sharing one vector figure set across slides, PowerPoint, report, and poster |
 
-Languages: English, French, Simplified and Traditional Chinese. Default
-style: sans for slides and posters, serif for documents.
+## Installing Typst packages locally
 
-The matching agent skills (`scientific-presentation`, `scientific-writing`,
-`scientific-poster`) live in the `agentic` repository.
-
-## Installing before publication
-
-The packages aren't on Typst Universe yet. Typst looks for packages in its
-local package folder before downloading, so copying each package folder
-there makes the `@preview` imports work offline:
-
-| System | Package folder |
-|---|---|
-| macOS | `~/Library/Application Support/typst/packages/preview/` |
-| Linux | `~/.local/share/typst/packages/preview/` (or under `$XDG_DATA_HOME`) |
-| Windows | `%APPDATA%\typst\packages\preview\` |
-
-Copy `core/` to `<package folder>/sci-propos-core/0.1.0/`,
-`presentation/` to `<package folder>/sci-propos-presentation/0.1.0/`,
-`writing/` to `<package folder>/sci-propos-writing/0.1.0/` and `poster/` to
-`<package folder>/sci-propos-poster/0.1.0/`.
-Touying 0.8 still downloads on the first compile, and tiaoma 0.3 the first
-time a document draws a QR code.
-
-While developing, a symbolic link instead of a copy keeps Typst reading the
-repository itself (macOS, Linux):
+Until the `0.2.0` packages are published to Typst Universe, run the included
+symlink script once from the repository root (macOS / Linux):
 
 ```sh
-P="$HOME/Library/Application Support/typst/packages/preview"   # Linux: ~/.local/share/typst/packages/preview
-mkdir -p "$P/sci-propos-core" "$P/sci-propos-presentation" "$P/sci-propos-writing" "$P/sci-propos-poster"
-ln -s "$PWD/core" "$P/sci-propos-core/0.1.0"
-ln -s "$PWD/presentation" "$P/sci-propos-presentation/0.1.0"
-ln -s "$PWD/writing" "$P/sci-propos-writing/0.1.0"
-ln -s "$PWD/poster" "$P/sci-propos-poster/0.1.0"
+./scripts/install-local.sh
 ```
 
-On Windows, `mklink /D` does the same from an administrator prompt.
-Remove the copies or links once the packages are published.
+Then compile any template or example directly:
 
-## Checking a change
+```sh
+typst compile examples/solver-benchmark/talk.typ
+typst compile --input accent=00561F examples/solver-benchmark/talk.typ talk-accent.pdf
+typst compile examples/solver-benchmark/report.typ
+typst compile examples/solver-benchmark/poster.typ
+```
 
-1. Compile every test deck and gallery deck of the package you changed
-   (their READMEs list them and the expected page counts).
-2. Render every page to PNG and look at contact sheets; compare with
-   `previews/` page by page.
-3. Regenerate `previews/` when the look changes on purpose.
+On Windows, copy or symlink `core/`, `presentation/`, `writing/`, and `poster/`
+to `%APPDATA%\typst\packages\preview\sci-propos-<name>\0.2.0\`.
 
-No build scripts: each step is a `typst compile` (or, for PowerPoint and
-Word, the commands in `powerpoint/README.md` and `word/README.md`).
+## Rebuilding Office templates
 
-## Releasing
+Both PowerPoint and Word templates are generated in pure Python using `uv` (no
+Node.js required):
 
-The changelog is generated by [git-cliff](https://git-cliff.org) from the
-commit messages, which follow [Conventional Commits](https://www.conventionalcommits.org)
-with the folder as scope (`feat(poster): …`, `fix(core): …`).
+```sh
+# PowerPoint presentations & posters
+uv run --with python-pptx python powerpoint/source/make_template.py powerpoint/presentation-sans.potx
+uv run --with python-pptx python powerpoint/source/make_template.py --style serif powerpoint/presentation-serif.potx
+uv run --with python-pptx python powerpoint/source/make_poster.py a0 powerpoint/posters/poster-a0-sans.potx
 
-1. `git cliff --unreleased` shows what the next release holds;
-   `git cliff --bumped-version` suggests its number.
-2. Raise `version` in the `typst.toml` of each package that changed, the
-   `@preview/…:X.Y.Z` imports in the READMEs, templates and examples, and
-   the `/vX.Y.Z/` in the package READMEs' GitHub links and images.
-3. `git cliff -t vX.Y.Z -o CHANGELOG.md`, then commit with
-   `chore(release): prepare for vX.Y.Z` (the changelog leaves such commits out).
-4. `git tag vX.Y.Z && git push origin main vX.Y.Z`. The release workflow
-   publishes a GitHub release with the notes for that version and the
-   PowerPoint and Word templates attached.
+# Word reports (English A4 / US Letter, Simplified Chinese A4)
+uv run --with python-docx python word/source/make_template.py word/report-en.dotx
+uv run --with python-docx python word/source/make_template.py --paper us-letter word/report-en-letter.dotx
+uv run --with python-docx python word/source/make_template.py --lang zh-Hans word/report-zh.dotx
+```
+
+Add `--accent 00561F` (any 6-digit hex color) to generate an institutional
+single-color variant.
 
 ## License
 
-MIT, see `LICENSE`; the starter files in each package's `template/` folder
-are MIT-0 (`LICENSE-MIT-0`), so documents made from them carry no notice.
-The assertion-evidence rules are paraphrased from
-Michael Alley's books and websites (craftscicom.org, assertion-evidence.com),
-which remain his; no text, slides or templates of his are included.
+MIT (`LICENSE`). Starter files under each package's `template/` directory are
+MIT-0 (`LICENSE-MIT-0`), so documents created from them require no attribution.

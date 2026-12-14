@@ -2,7 +2,9 @@
 *.pdf
 !**/previews/*.pdf
 tmp/
+**/tmp/
+__pycache__/
+**/__pycache__/
 node_modules/
-# PowerPoint build intermediates (powerpoint/README.md)
 powerpoint/source/raw.pptx
 powerpoint/source/theme.json
