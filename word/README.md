@@ -1,42 +1,31 @@
 # sci-propos for Word
 
-`sci-propos-report.dotx` (A4) and `sci-propos-report-us-letter.dotx` are Word
-templates in the look of the `sci-propos-writing` Typst package, for courses
-and journals that require Word. Double-click one to start a new document; its
-single page is a style guide with placeholders.
+Minimalist Word report templates (`.dotx`) matching `sci-propos-writing`, built
+with Office-native fonts (no font installation required) and pure-black
+typography by default.
 
-The styles:
-
-| Style | Look | Use |
+| File | Paper | Language |
 |---|---|---|
-| Normal | Cambria 11 pt, ragged right, 8 pt after | Body text (serif, as Alley recommends for documents) |
-| Title, Subtitle | Calibri bold 20 pt; Calibri 13 pt | The title block |
-| Document Kind | Calibri bold, green | "Laboratory report" above the title |
-| Byline | Cambria 11 pt, tight | Authors, affiliation, date |
-| Summary Heading | Calibri bold 11.5 pt | "Summary" or "Abstract" |
-| Heading 1–3 | Calibri bold 15, 12.5, 11 pt | Sections; type the number ("2.1  Apparatus") |
-| Caption, Caption Label | Cambria 9.9 pt; Calibri bold | "Table 1" in Caption Label, then ". " and the phrase |
-| Three-Line Table | rules above and below the header and at the end | Every table |
-| Bibliography | hanging indent | The reference list |
-| Code | Consolas 9.5 pt | Code listings |
-| Placeholder | green | Text to replace, in square brackets |
+| `report-en.dotx` | A4 | English |
+| `report-en-letter.dotx` | US Letter | English |
+| `report-zh.dotx` | A4 | Simplified Chinese (2-char indent, CJK spacing) |
 
-Captions go below figures and above tables. East Asian text uses SimSun
-(body) and DengXian (headings), which come with Office; for Traditional
-Chinese, change them to PMingLiU and Microsoft JhengHei in the Normal and
-Heading styles. The header row of a Three-Line Table is bold in Word; other
-viewers may need it set directly.
+Double-click a `.dotx` file to start a new report with:
 
-## Rebuilding
+- **Automatic multi-level heading numbering** (`1`, `1.1`, `1.1.1`) bound to `Heading 1–3` (works with Word's automatic Table of Contents).
+- **Equation** style with centered and right-aligned tab stops (`Tab`, equation, `Tab`, `(1)`).
+- **Three-Line Table** style with repeating header rows across page breaks.
+- **Clean first page** (`different first page` header/footer: running title and page numbers begin on page 2).
+- **Minimal skeleton**: ready to overwrite immediately without clearing pages of instructional placeholders.
 
-`source/make_template.py` builds both files with python-docx:
+## Rebuilding or setting an institutional accent
 
 ```sh
-cd source
-uv run --with python-docx python make_template.py ../sci-propos-report.dotx
-uv run --with python-docx python make_template.py --paper us-letter ../sci-propos-report-us-letter.dotx
-```
+cd word/source
+uv run --with python-docx python make_template.py ../report-en.dotx
+uv run --with python-docx python make_template.py --paper us-letter ../report-en-letter.dotx
+uv run --with python-docx python make_template.py --lang zh-Hans ../report-zh.dotx
 
-Check the result by saving a copy as `.docx`, converting it to PDF
-(`soffice --headless --convert-to pdf`) and looking at the page;
-`previews/report-template.png` shows the expected look.
+# Optional institutional single-color accent:
+uv run --with python-docx python make_template.py --accent 00561F ../report-en-accent.dotx
+```
