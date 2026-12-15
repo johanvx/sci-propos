@@ -131,15 +131,16 @@ def sp_xml(
     )
 
 
-def footer_shapes(start_id=90):
-    """Consistent bottom footer + right-aligned slide number across numbered layouts."""
+def footer_shapes(accent_hex=None, start_id=90):
+    """Bottom identity zone (left) + muted navigation zone (right) across numbered layouts."""
+    ftr_clr = accent_hex or COLORS["muted"]
     ftr = sp_xml(
-        start_id, "Footer", 48, 506, 760, 18,
+        start_id, "Footer", 48, 506, 420, 18,
         {"type": "ftr", "sz": "quarter", "idx": "10"},
-        "", 12, COLORS["muted"], align="l", anchor="ctr",
+        "", 12, ftr_clr, align="l", anchor="ctr",
     )
     num = sp_xml(
-        start_id + 1, "Slide Number", 824, 506, 88, 18,
+        start_id + 1, "Slide Number", 492, 506, 420, 18,
         {"type": "sldNum", "sz": "quarter", "idx": "11"},
         "‹#›", 12, COLORS["muted"], align="r", anchor="ctr", is_field="slidenum",
     )
@@ -165,14 +166,15 @@ def wrap_layout(name, layout_type, shapes_xml, show_master_sp=True):
     )
 
 
-def build_layouts(accent_hex):
-    title_clr = accent_hex or COLORS["ink"]
+def build_layouts(accent_hex, logo_reserve=120.0):
+    title_clr = COLORS["ink"]
     x0, w = 48, 864
+    title_w = w - logo_reserve
     col_gap = 28
     col_w = (w - col_gap) / 2
 
     title_bar = lambda: sp_xml(
-        2, "Title", x0, 26, w, 42,
+        2, "Title", x0, 26, title_w, 42,
         {"type": "title"}, "Slide title",
         26, title_clr, bold=True, align="l", anchor="b",
         font_ref="+mj-lt", ea_ref="+mj-ea", shrink=True,
@@ -203,14 +205,14 @@ def build_layouts(accent_hex):
                    16, COLORS["muted"], bold=True, align="l", anchor="b")
             + sp_xml(3, "Section Title", x0, 232, w, 68, {"type": "title"}, "Section Title",
                      34, title_clr, bold=True, align="l", anchor="t", font_ref="+mj-lt", ea_ref="+mj-ea", shrink=True)
-            + footer_shapes(),
+            + footer_shapes(accent_hex),
         ),
         (
             "Content", "obj", True,
             title_bar()
             + sp_xml(3, "Content", x0, 86, w, 404, {"idx": "1"}, "Click to add text, figure, table, or chart",
                      18, COLORS["ink"], align="l", anchor="t", bullet=True)
-            + footer_shapes(),
+            + footer_shapes(accent_hex),
         ),
         (
             "Content with Subtitle", "obj", True,
@@ -219,7 +221,7 @@ def build_layouts(accent_hex):
                      17, COLORS["secondary"], align="l", anchor="t")
             + sp_xml(4, "Content", x0, 126, w, 364, {"idx": "2"}, "Click to add text, figure, table, or chart",
                      18, COLORS["ink"], align="l", anchor="t", bullet=True)
-            + footer_shapes(),
+            + footer_shapes(accent_hex),
         ),
         (
             "Two Columns", "twoObj", True,
@@ -228,12 +230,12 @@ def build_layouts(accent_hex):
                      18, COLORS["ink"], align="l", anchor="t", bullet=True)
             + sp_xml(4, "Right Column", x0 + col_w + col_gap, 86, col_w, 404, {"idx": "2"}, "Right column",
                      18, COLORS["ink"], align="l", anchor="t", bullet=True)
-            + footer_shapes(),
+            + footer_shapes(accent_hex),
         ),
         (
             "Title Only", "titleOnly", True,
             title_bar()
-            + footer_shapes(),
+            + footer_shapes(accent_hex),
         ),
         (
             "Blank", "blank", False,
@@ -243,8 +245,8 @@ def build_layouts(accent_hex):
     return [(name, wrap_layout(name, ltype, xml, show_ms)) for name, ltype, show_ms, xml in layouts]
 
 
-def build_tx_styles(accent_hex):
-    title_clr = accent_hex or COLORS["ink"]
+def build_tx_styles(accent_hex=None):
+    title_clr = COLORS["ink"]
     levels = [
         (1, 1800, 180000, -180000, "•", 600),
         (2, 1600, 410000, -180000, "–", 400),
@@ -354,8 +356,10 @@ def build_starter_slide_xml():
     )
 
 
-def build_template(out_path, style="sans", accent=None, starter_slide=True):
+def build_template(out_path, style="sans", accent=None, logo_reserve=120.0, starter_slide=True):
     accent_hex = normalize_hex(accent)
+    if logo_reserve < 0 or logo_reserve > 360:
+        raise ValueError(f"logo_reserve must be between 0 and 360 pt, got {logo_reserve!r}")
     prs = Presentation()
     prs.slide_width = Pt(SLIDE_W_PT)
     prs.slide_height = Pt(SLIDE_H_PT)
@@ -370,7 +374,7 @@ def build_template(out_path, style="sans", accent=None, starter_slide=True):
     with zipfile.ZipFile(raw, "r") as z:
         z.extractall(work)
 
-    layouts = build_layouts(accent_hex)
+    layouts = build_layouts(accent_hex, logo_reserve=logo_reserve)
     n_layouts = len(layouts)
 
     # Remove all old slideLayout files & rels, write our clean 8 layouts
@@ -479,16 +483,17 @@ def build_template(out_path, style="sans", accent=None, starter_slide=True):
                 arc = os.path.relpath(full, work)
                 zout.write(full, arc)
     shutil.rmtree(tmp)
-    print(f"wrote {out_path} ({n_layouts} layouts, style={style}, accent={accent_hex or 'none'})")
+    print(f"wrote {out_path} ({n_layouts} layouts, style={style}, accent={accent_hex or 'none'}, logo_reserve={logo_reserve:g}pt)")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("out", help="Output .potx or .pptx path")
     ap.add_argument("--style", default="sans", choices=["sans", "serif"])
-    ap.add_argument("--accent", default=None, help="Optional institutional hex color, e.g. 00561F")
+    ap.add_argument("--accent", default=None, help="Optional institutional hex color for theme accent1 and left identity footer, e.g. 00561F")
+    ap.add_argument("--logo-reserve", type=float, default=120.0, help="Right-side clearance (pt) on content slide titles for a top-right running logo (default: 120; 0 for full width)")
     args = ap.parse_args()
-    build_template(args.out, style=args.style, accent=args.accent)
+    build_template(args.out, style=args.style, accent=args.accent, logo_reserve=args.logo_reserve)
 
 
 if __name__ == "__main__":

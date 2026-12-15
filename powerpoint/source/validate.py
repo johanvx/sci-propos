@@ -76,13 +76,45 @@ def validate(path: Path):
                 errors.append(f"layout set mismatch: got {sorted(found_names)}")
 
             num_positions = set()
+            ftr_positions = set()
+            content_layouts = {"Content", "Content with Subtitle", "Two Columns", "Title Only"}
+            content_right = int(round((48 + 864) * 12700))
+            min_nav_width = int(round(300 * 12700))
             for _, (lname, root) in layouts.items():
+                ftr_rect = None
+                num_rect = None
                 for shape, ph in placeholders(root):
-                    if ph.get("type") == "sldNum":
-                        r = rect(shape)
+                    ptype = ph.get("type")
+                    r = rect(shape)
+                    if ptype == "sldNum":
+                        num_rect = r
                         num_positions.add(r)
+                        clr = shape.find(".//a:rPr/a:solidFill/a:srgbClr", P)
+                        if clr is None or clr.get("val") != "5E616D":
+                            errors.append(f"{lname}: slide number color must be muted 5E616D")
+                    elif ptype == "ftr":
+                        ftr_rect = r
+                        ftr_positions.add(r)
+                    elif ptype in ("title", "ctrTitle"):
+                        clr = shape.find(".//a:rPr/a:solidFill/a:srgbClr", P)
+                        if clr is None or clr.get("val") != "141414":
+                            errors.append(f"{lname}: title color must be pure ink 141414")
+                        if lname in content_layouts and r is not None and r[2] > content_right:
+                            errors.append(f"{lname}: title exceeds right margin")
+                if ftr_rect is not None and num_rect is not None:
+                    if ftr_rect[2] >= num_rect[0]:
+                        errors.append(f"{lname}: footer overlaps slide number ({ftr_rect} vs {num_rect})")
+                    if (num_rect[2] - num_rect[0]) < min_nav_width:
+                        errors.append(f"{lname}: slide-number nav box too narrow for section title + n / N")
+
             if len(num_positions) != 1:
                 errors.append(f"inconsistent slide-number positions across layouts: {num_positions}")
+            if len(ftr_positions) != 1:
+                errors.append(f"inconsistent footer positions across layouts: {ftr_positions}")
+
+            master_title_clr = master.find(".//p:txStyles/p:titleStyle//a:solidFill/a:srgbClr", P)
+            if master_title_clr is None or master_title_clr.get("val") != "141414":
+                errors.append("slide master titleStyle color must be pure ink 141414")
 
         slides = [n for n in sorted(names) if re.fullmatch(r"ppt/slides/slide\d+\.xml", n)]
         if not slides:

@@ -25,9 +25,9 @@ title underline rules, and no `[Logo]` boxes cluttering every slide:
 
 ### Theme details
 
-- **Global footer**: set once via *Insert › Header & Footer › Footer* and tick *Don't show on title slide*.
+- **Three-zone layout**: content and titles stay pure ink (`#141414`) on white; the bottom-right navigation placeholder (`x=492..912 pt`) stays muted gray (`#5E616D`) with room for a section label + `n / N`; the bottom-left identity zone (`x=48..468 pt`) holds either regular-weight institution/group text via *Insert › Header & Footer › Footer* (tinted when `--accent` is passed) or an independent second logo pasted on the Slide Master.
 - **Chart palette**: native PowerPoint Theme Colors use crisp ink (or your institutional accent) for Series 1, muted neutral gray `#B2BBBE` for comparison Series 2, and high-contrast muted academic colors (`#1661AB`, `#C21F30`, `#806332`, `#1E9EB3`) for additional series.
-- **Logo**: if your institution requires a running logo, paste it once on the Slide Master (*View › Slide Master*).
+- **Running logos**: content slide titles reserve `120 pt` on the top-right (`--logo-reserve 120`, pass `0` for full width) so a top-right institutional logo pasted on the Slide Master (*View › Slide Master*) never collides with long titles. A separate group/lab logo can be placed independently in the bottom-left identity zone.
 
 ## Posters
 
@@ -44,7 +44,7 @@ cd powerpoint/source
 uv run --with python-pptx python make_template.py ../presentation-sans.potx
 uv run --with python-pptx python make_template.py --style serif ../presentation-serif.potx
 
-# Institutional single-color variant:
+# Institutional single-color variant (tints theme accent1 + bottom-left identity footer; titles stay pure ink):
 uv run --with python-pptx python make_template.py --accent 00561F ../presentation-custom.potx
 
 # Posters (a0, 48x36, 16:9):
