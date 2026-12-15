@@ -9,8 +9,9 @@
   title: [Multi-Institution Joint Review],
   author: [Research Team],
   date: datetime(year: 2026, month: 12, day: 11),
-  logo: mark([Lab A]),
+  logo: mark([Univ A]),
   logo-on: "content",
+  footer-left: mark([Lab B], w: 54pt, h: 24pt),
   title-logos: (
     items: (mark([Lab A], w: 68pt), mark([Univ B], w: 50pt), mark([Center C], w: 80pt)),
     layout: "horizontal",

@@ -12,6 +12,8 @@
   outline-style: "thesis",
   section-label: "top",
   title-rule: true,
+  footer-left: auto,
+  footer-left-color: "accent",
   numbering: (section: true, subsection: true, title: true),
 )
 

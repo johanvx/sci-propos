@@ -86,27 +86,64 @@
   })
 }
 
-// Minimal right-aligned footer: quiet section locator + fixed gap + "n / N".
-#let _footer(show-number, mode) = context {
+#let _fit-footer-left(item, max-h) = {
+  let m = measure(item)
+  if m.height > max-h and m.height > 0pt {
+    fit-logo(item, height: max-h)
+  } else {
+    item
+  }
+}
+
+// Three-zone footer: optional bottom-left identity (regular text or independent
+// logo) + muted bottom-right navigation (section title + "n / N").
+#let _footer(show-number, mode, show-left: true, left-fallback: none) = context {
   let c = cfg()
-  set text(size: c.footer-size, fill: c.muted, number-width: "tabular")
-  let parts = if mode == "footer" {
-    let color = if c.has-accent { c.accent } else { c.secondary }
-    _section-parts(true).map(x => text(fill: color, x))
-  } else { () }
+  set text(size: c.footer-size, fill: c.muted, weight: "regular", number-width: "tabular")
+  let left-color = if c.footer-left-color == "muted" {
+    c.muted
+  } else if c.footer-left-color == "accent" {
+    if c.has-accent { c.accent } else { c.muted }
+  } else {
+    c.footer-left-color
+  }
+  let left-raw = if not show-left or c.footer-left == none {
+    none
+  } else if c.footer-left == auto {
+    left-fallback
+  } else {
+    c.footer-left
+  }
+  let left-item = if left-raw != none {
+    _fit-footer-left(text(size: c.footer-size, fill: left-color, weight: "regular", left-raw), c.footer-logo-height)
+  }
+  let parts = if mode == "footer" { _section-parts(true) } else { () }
   let number = if show-number {
     let n = utils.slide-counter.get().first()
     let total = utils.last-slide-counter.final().first()
     if n <= total [#n / #total] else [#n]
   }
-  if parts.len() > 0 or number != none {
-    align(right, {
+  let right-item = if parts.len() > 0 or number != none {
+    {
       parts.join(tr("sep"))
       if number != none {
         if parts.len() > 0 { h(1.6em) }
         number
       }
-    })
+    }
+  }
+  if left-item != none and right-item != none {
+    grid(
+      columns: (1fr, auto),
+      column-gutter: 1.5em,
+      align: (left + horizon, right + horizon),
+      left-item,
+      right-item,
+    )
+  } else if left-item != none {
+    align(left + horizon, left-item)
+  } else if right-item != none {
+    align(right + horizon, right-item)
   }
 }
 
@@ -143,6 +180,7 @@
   text-size: auto,
   show-logo: auto,
   logo-role: "content",
+  show-footer-left: true,
   page-number: true,
   count: true,
   config: (:),
@@ -168,6 +206,7 @@
   let mode = _label-mode(if section-label == auto { store.section-label } else { section-label })
   let content-align = if align == auto { store.content-align } else { align }
   let logo = if show-logo == auto { _logo-enabled(store.logo-on, logo-role) } else { show-logo }
+  let inst-fallback = self.info.at("institution", default: none)
   touying-slide(
     self: self,
     config: utils.merge-dicts(
@@ -179,7 +218,7 @@
           top: if mode == "top" or store.section-label == "top" { store.margin-top-label } else { store.margin-top },
         ),
         header: _header(title, mode, logo),
-        footer: _footer(page-number and count, mode),
+        footer: _footer(page-number and count, mode, show-left: show-footer-left, left-fallback: inst-fallback),
         background: _background(logo),
       ),
       config,
@@ -303,12 +342,13 @@
   let kids = if body == none { () } else if body.func() == [].func() { body.children } else { (body,) }
   let is-mark(k) = k.func() == metadata and type(k.value) == dictionary and "kind" in k.value
   let marks = kids.filter(is-mark)
+  let inst-fallback = self.info.at("institution", default: none)
   touying-slide(
     self: self,
     config: utils.merge-dicts(
       config-page(
         header: none,
-        footer: _footer(true, none),
+        footer: _footer(true, none, show-left: true, left-fallback: inst-fallback),
         background: _background(self.store.logo-on == "all"),
         margin: (x: self.store.margin-x, top: 44pt, bottom: self.store.margin-bottom),
       ),
@@ -327,6 +367,7 @@
 #let empty-slide(
   count: true,
   show-logo: false,
+  show-footer-left: auto,
   page-number: false,
   align: horizon + center,
   config: (:),
@@ -335,6 +376,7 @@
   title: none,
   section-label: none,
   show-logo: show-logo,
+  show-footer-left: if show-footer-left == auto { page-number } else { show-footer-left },
   page-number: page-number,
   count: count,
   align: align,

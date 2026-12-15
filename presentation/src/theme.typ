@@ -49,6 +49,9 @@
 /// - logo (content, none): optional header/title logo (`none` by default).
 /// - title-logos (content, array, dictionary, auto, none): independent title-page logo group.
 /// - logo-on (str, none): "title-only" (default), "content", "all", or `none`.
+/// - footer-left (content, str, auto, none): optional bottom-left identity text or
+///   independent logo (`none` by default; `auto` reuses `institution`).
+/// - footer-left-color (str, color): `"muted"` (default), `"accent"`, or any `color`.
 /// - handout (bool, str, auto): `false`, `true`, `"notes"`, or `auto` (`--input handout=...`).
 /// - title, subtitle, author, institution, date, extra: optional shorthand metadata
 ///   (Touying `config-info(...)` also works and takes precedence if passed).
@@ -77,6 +80,8 @@
   logo: none,
   title-logos: auto,
   logo-on: "title-only",
+  footer-left: none,
+  footer-left-color: "muted",
   handout: auto,
   title: none,
   subtitle: none,
@@ -95,6 +100,10 @@
     message: "presentation-theme: section-label must be \"footer\", \"top\" or none")
   assert(logo-on in ("title-only", "content", "all", none),
     message: "presentation-theme: logo-on must be \"title-only\", \"content\", \"all\" or none")
+  assert(footer-left == none or footer-left == auto or type(footer-left) in (content, str),
+    message: "presentation-theme: footer-left must be content, str, auto or none")
+  assert(footer-left-color in ("muted", "accent") or type(footer-left-color) == color,
+    message: "presentation-theme: footer-left-color must be \"muted\", \"accent\" or a color")
   assert(math-align in (left, center, right),
     message: "presentation-theme: math-align must be left, center or right")
   assert(type(numbering) == dictionary and numbering.keys().all(k => k in ("section", "subsection", "title")),
@@ -127,6 +136,7 @@
     margin-bottom: margin-bottom,
     header-ascent: header-ascent,
     logo-height: 22pt,
+    footer-logo-height: 16pt,
     slide-level: slide-level,
     outline-style: outline-style,
     numbering: (section: true, subsection: true, title: false) + numbering,
@@ -136,6 +146,8 @@
     logo: logo,
     title-logos: title-logos,
     logo-on: logo-on,
+    footer-left: footer-left,
+    footer-left-color: footer-left-color,
   )
 
   let handout = if handout == auto { sys.inputs.at("handout", default: "false") } else { handout }

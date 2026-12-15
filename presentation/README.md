@@ -56,9 +56,11 @@ font-detection command lines are needed.
 | `title-rule` | `false` | Optional thin rule below slide titles |
 | `content-align` | `horizon` | `horizon` or `top` |
 | `count-title` | `true` | Count the title page (number hidden) |
-| `logo` | `none` | Optional logo content (`image("logo.svg")`); omitted when `none` |
+| `logo` | `none` | Optional top-right header/title logo (`image("logo.svg")`); omitted when `none` |
 | `title-logos` | `auto` | Reuses `logo`, or accepts content, an array, or `(items:, layout:, fit:, size:, columns:, gutter:)` |
 | `logo-on` | `"title-only"` | `"title-only"`, `"content"`, `"all"`, or `none` |
+| `footer-left` | `none` | Optional bottom-left identity text or independent logo (`auto` reuses `institution`, oversized logos auto-fit to `16pt`) |
+| `footer-left-color` | `"muted"` | `"muted"` (default gray), `"accent"`, or any Typst `color` (e.g. `rgb("#00561F")`) |
 | `handout` | `auto` | `true`, `"notes"`, `false`, or `--input handout=notes` |
 
 ## Slides and helpers
